@@ -1,66 +1,94 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a0b0d">
-  <meta name="description" content="罗德岛干员辨识考核：听一段语音，或读四条线索，认出那位干员。">
-  <title>认出那位干员 · 罗德岛训练终端</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6F7F8">
+  <meta name="description" content="猜干员小游戏：听一段配音，或看四条线索，认出那位干员。">
+  <title>认出那位干员</title>
+  <script>
+    try {
+      var t = localStorage.getItem("ri-terminal-theme");
+      if (t === "dark" || t === "light") {
+        document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="color-scheme"]').content = t;
+        document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#101318" : "#F6F7F8";
+      }
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="/shared/tokens.css">
   <link rel="stylesheet" href="/style.css">
+  <script src="/shared/theme.js" defer></script>
 </head>
 <body>
   <div class="page">
     <header class="topbar">
-      <a class="brand" href="/" aria-label="罗德岛训练终端首页">
-        <svg class="brand-mark" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" focusable="false">
-          <path d="M16 2 30 16 16 30 2 16Z" fill="none" stroke="currentColor" stroke-width="2.4"/>
-          <path d="M16 8.5 23.5 16 16 23.5 8.5 16Z" fill="currentColor"/>
-        </svg>
-        <span class="brand-text"><strong>罗德岛 · 训练终端</strong><small>RHODES ISLAND TRAINING TERMINAL</small></span>
-      </a>
-      <span class="topbar-note">BY CoConuts Milk</span>
-    </header>
-
-    <main>
-      <section class="hero" aria-labelledby="page-title">
-        <p class="eyebrow">PRTS · 干员辨识考核协议</p>
-        <h1 id="page-title">认出那位<em>干员</em></h1>
-        <p class="lead">听一段语音，或者锁定四条线索。</p>
-      </section>
-
-      <div class="ticker-wrap" aria-hidden="true">
-        <div class="ticker">
-          <div class="ticker-track">
-            <span>VOICE GUESS ◆ SEALED DOSSIER ◆ RHODES ISLAND ◆ OPERATOR RECOGNITION ◆&nbsp;</span>
-            <span>VOICE GUESS ◆ SEALED DOSSIER ◆ RHODES ISLAND ◆ OPERATOR RECOGNITION ◆&nbsp;</span>
-          </div>
+      <div class="topbar-inner">
+        <a class="brand" href="/" aria-label="认出那位干员首页">
+          <span class="brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" focusable="false">
+              <path d="M12 2 22 12 12 22 2 12Z"/>
+            </svg>
+          </span>
+          <strong>猜干员</strong>
+        </a>
+        <div class="topbar-right">
+          <span class="topbar-note">BY CoConuts Milk</span>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深色模式"></button>
         </div>
       </div>
+    </header>
 
-      <nav class="entries" aria-label="考核科目入口">
-        <a class="entry entry-voice" href="/voice/">
-          <span class="entry-no">01<i>VOICE</i></span>
-          <span class="entry-main">
-            <strong>语音猜干员</strong>
-            <span class="entry-go">开始考核<span class="go-arrow" aria-hidden="true">→</span></span>
-          </span>
-          <span class="entry-thumb" aria-hidden="true"><img src="/assets/voice.webp" alt="" loading="lazy"></span>
+    <main class="main">
+      <section class="hero" aria-labelledby="page-title">
+        <h1 id="page-title">认出那位干员</h1>
+        <p class="lead">选一种玩法，直接开猜。</p>
+      </section>
+
+      <nav class="games" aria-label="玩法入口">
+        <a class="game-card game-voice" href="/voice/">
+          <div class="card-media">
+            <img src="/assets/voice.webp" alt="语音猜干员声波配图" width="1280" height="800">
+          </div>
+          <div class="card-body">
+            <h2>语音猜干员</h2>
+            <p>听一段配音，猜出是谁。</p>
+          </div>
+          <div class="card-foot">
+            <span class="card-cta">
+              开始玩
+              <svg class="cta-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </span>
+            <span class="card-meta">选择 · 输入 · 挑战</span>
+          </div>
         </a>
 
-        <a class="entry entry-clues" href="/clues/">
-          <span class="entry-no">02<i>DOSSIER</i></span>
-          <span class="entry-main">
-            <strong>线索猜干员</strong>
-            <span class="entry-go">开始考核<span class="go-arrow" aria-hidden="true">→</span></span>
-          </span>
-          <span class="entry-thumb" aria-hidden="true"><img src="/assets/clues.webp" alt="" loading="lazy"></span>
+        <a class="game-card game-clues" href="/clues/">
+          <div class="card-media">
+            <img src="/assets/clues.webp" alt="线索猜干员档案配图" width="1280" height="800">
+          </div>
+          <div class="card-body">
+            <h2>线索猜干员</h2>
+            <p>看 4 条线索，越早猜中分越高。</p>
+          </div>
+          <div class="card-foot">
+            <span class="card-cta">
+              开始玩
+              <svg class="cta-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </span>
+            <span class="card-meta">4 条线索 · 离线可玩</span>
+          </div>
         </a>
       </nav>
     </main>
 
     <footer class="bottombar">
-      <span>RHODES ISLAND — OPERATOR RECOGNITION</span>
-      <div class="footer-right">
+      <div class="bottombar-inner">
         <span>博士，今天也拜托你了</span>
         <nav class="footer-links" aria-label="创作者链接">
           <a href="https://space.bilibili.com/389249150" target="_blank" rel="noopener noreferrer">B站</a>

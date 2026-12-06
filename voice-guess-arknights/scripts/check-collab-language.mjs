@@ -2,8 +2,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
-const REPORTS = 'D:/代码/配音猜干员/语音复核'
-const ROOT = 'D:/代码/配音猜干员/语音文件'
+const REPORTS = 'D:/代码/方舟-配音猜干员/语音复核'
+const ROOT = 'D:/代码/方舟-配音猜干员/语音文件'
 const CACHE = path.join(process.cwd(), '.bwiki-cache', 'asr-local')
 const MODEL = 'Qwen/Qwen3-ASR-1.7B'
 const KEY = fs.readFileSync(path.join(process.cwd(), '.env.local'), 'utf8').match(/SILICONFLOW_API_KEY=(.+)/)[1].trim()

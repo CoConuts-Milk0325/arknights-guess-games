@@ -5,8 +5,8 @@ import path from 'node:path'
 // (红隼 got 翎羽's, 蓝毒's 选中2 repeats 白面鸮's, 远山's 中 cells hold 赫默's lines).
 // Byte hashing only finds it when both pages list the file, so instead: take every clip the
 // ASR pass could not match to its own 台词 and look for the closest 台词 in the whole corpus.
-const REPORTS = 'D:/代码/配音猜干员/语音复核'
-const ROOT = 'D:/代码/配音猜干员/语音文件'
+const REPORTS = 'D:/代码/方舟-配音猜干员/语音复核'
+const ROOT = 'D:/代码/方舟-配音猜干员/语音文件'
 const VOICES = path.join(process.cwd(), 'public', 'data', 'voices')
 const MIN_SCORE = Number(process.argv[2] || 0.72)
 

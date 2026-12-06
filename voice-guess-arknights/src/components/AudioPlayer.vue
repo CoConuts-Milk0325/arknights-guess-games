@@ -1,34 +1,50 @@
 <template>
-  <div class="audio-card">
+  <div class="audio-card" :class="{ 'is-active': active }">
     <div class="audio-header">
-      <span class="audio-clip-label">第 {{ clipIndex }} 条语音</span>
-      <span class="audio-lang-badge" :class="languageClass">{{ language }}</span>
-    </div>
-    <div class="player">
-      <button class="play-btn" @click="togglePlay">
-        {{ isPlaying ? '⏸' : '▶' }}
-      </button>
-      <div class="progress-track" @click="seek">
-        <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
+      <div class="audio-title-group">
+        <span class="audio-clip-label">语音 {{ clipIndex }}</span>
+        <span class="audio-lang-badge" :class="languageClass">{{ language }}</span>
+        <span class="voice-type" v-if="voiceType">{{ voiceType }}</span>
       </div>
-      <span class="time-label">{{ formatTime(currentTime) }}</span>
-    </div>
-    <div class="audio-footer">
-      <span class="load-status" :class="isLoaded ? 'status-loaded' : 'status-loading'">
-        <span class="status-icon"></span>
-      </span>
-      <span class="voice-type">{{ voiceType }}</span>
       <span class="guesses-left" v-if="guessesLeft > 0">
         还可猜 <strong>{{ guessesLeft }}</strong> 次
       </span>
     </div>
+
+    <div class="player">
+      <button class="play-btn" type="button" :aria-label="isPlaying ? '暂停语音' : '播放语音'" @click="togglePlay">
+        <svg v-if="isPlaying" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <rect x="6" y="5" width="4" height="14" rx="1"/>
+          <rect x="14" y="5" width="4" height="14" rx="1"/>
+        </svg>
+        <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </button>
+      <div class="progress-track" @click="seek" role="progressbar" :aria-valuenow="Math.round(progressPercent)" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
+      </div>
+      <span class="time-label">{{ formatTime(currentTime) }}</span>
+    </div>
+
+    <div class="audio-footer">
+      <span class="load-status" :class="isLoaded ? 'status-loaded' : 'status-loading'" :title="isLoaded ? '音频已就绪' : '音频加载中'">
+        <span class="status-icon"></span>
+      </span>
+      <span class="load-hint">{{ isLoaded ? '已就绪' : '加载中' }}</span>
+    </div>
+
     <div v-if="text" class="voice-text">
       <div class="voice-text-content">「{{ text }}」</div>
     </div>
-    <div v-if="loadError" class="voice-error">
-      <span class="error-icon">⚠️</span>
+
+    <div v-if="loadError" class="voice-error" role="alert">
+      <svg class="error-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 8v4M12 16h.01"/>
+      </svg>
       <span class="error-text">{{ loadError }}</span>
-      <button class="retry-btn" @click="retryAudio">重试语音</button>
+      <button class="retry-btn" type="button" @click="retryAudio">重试</button>
     </div>
   </div>
 </template>
@@ -256,44 +272,49 @@ onUnmounted(() => {
 <style scoped>
 .audio-card {
   background: var(--bg-white);
+  border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  margin-bottom: 16px;
-  position: relative;
-  overflow: hidden;
+  padding: 18px 20px;
+  transition: border-color 180ms ease;
 }
 
-.audio-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--accent), #f59e0b);
-  border-radius: var(--r-lg) var(--r-lg) 0 0;
+.audio-card.is-active {
+  border-color: var(--accent-line);
 }
 
 .audio-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.audio-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .audio-clip-label {
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-secondary);
 }
 
+.audio-card.is-active .audio-clip-label {
+  color: var(--accent);
+}
+
 .audio-lang-badge {
-  padding: 4px 12px;
-  border-radius: var(--r-full);
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .lang-zh {
@@ -302,118 +323,8 @@ onUnmounted(() => {
 }
 
 .lang-jp {
-  background: #fdf2f8;
-  color: #db2777;
-}
-
-.player {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.play-btn {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: none;
-  background: var(--accent);
-  color: white;
-  font-size: 18px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-  box-shadow: 0 4px 12px rgba(232, 101, 42, 0.3);
-  flex-shrink: 0;
-}
-
-.play-btn:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 20px rgba(232, 101, 42, 0.4);
-}
-
-.play-btn:active {
-  transform: scale(0.97);
-}
-
-.progress-track {
-  flex: 1;
-  height: 6px;
-  background: var(--border-light);
-  border-radius: 3px;
-  overflow: hidden;
-  cursor: pointer;
-}
-
-.progress-fill {
-  height: 100%;
-  background: var(--accent);
-  border-radius: 3px;
-  transition: width 0.1s linear;
-}
-
-.time-label {
-  font-family: var(--font-display);
-  font-size: 13px;
-  color: var(--text-muted);
-  font-weight: 500;
-  min-width: 36px;
-  text-align: right;
-}
-
-.audio-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 14px;
-  gap: 6px;
-}
-
-.load-status {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-
-.status-icon {
-  display: block;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  position: relative;
-}
-
-/* 加载中：旋转边框 */
-.status-loading .status-icon {
-  border: 2px solid var(--border);
-  border-top-color: var(--accent);
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* 加载完：圆圈加对号 */
-.status-loaded .status-icon {
-  background: var(--accent);
-}
-
-.status-loaded .status-icon::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 4px;
-  width: 4px;
-  height: 7px;
-  border: solid white;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+  background: var(--jp-light);
+  color: var(--jp);
 }
 
 .voice-type {
@@ -423,49 +334,180 @@ onUnmounted(() => {
 }
 
 .guesses-left {
+  padding: 3px 9px;
+  border-radius: var(--r-full);
+  background: var(--bg-warm);
   font-size: 12px;
   color: var(--text-secondary);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .guesses-left strong {
+  font-family: var(--font-mono);
   color: var(--accent);
   font-weight: 700;
 }
 
+.player {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.play-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--accent-fg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease;
+}
+
+.audio-card:not(.is-active) .play-btn {
+  width: 38px;
+  height: 38px;
+  background: var(--bg-warm);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .audio-card.is-active .play-btn:hover {
+    background: var(--accent-hover);
+  }
+  .audio-card:not(.is-active) .play-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.play-btn:active {
+  transform: scale(0.95);
+}
+
+.progress-track {
+  flex: 1;
+  height: 8px;
+  background: var(--bg-warm);
+  border-radius: var(--r-full);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--r-full);
+  transition: width 100ms linear;
+}
+
+.audio-card:not(.is-active) .progress-fill {
+  background: var(--text-muted);
+}
+
+.time-label {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+  min-width: 36px;
+  text-align: right;
+}
+
+.audio-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.load-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.status-icon {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  position: relative;
+}
+
+.status-loading .status-icon {
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.status-loaded .status-icon {
+  background: var(--green);
+}
+
+.status-loaded .status-icon::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 3.5px;
+  width: 3.5px;
+  height: 6px;
+  border: solid #FFFFFF;
+  border-width: 0 1.8px 1.8px 0;
+  transform: rotate(45deg);
+}
+
+.load-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .voice-text {
-  margin-top: 14px;
-  padding: 12px 16px;
+  margin-top: 12px;
+  padding: 12px 14px;
   background: var(--bg-warm);
   border-radius: var(--r-md);
-  border-left: 3px solid var(--accent);
 }
 
 .voice-text-content {
   font-size: 14px;
-  color: var(--text-secondary);
+  color: var(--text);
   line-height: 1.6;
-  font-style: italic;
 }
 
 .voice-error {
   margin-top: 12px;
-  padding: 10px 14px;
+  padding: 10px 12px;
   background: var(--red-light);
-  border-radius: var(--r-sm);
-  border-left: 3px solid var(--red);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  border-radius: var(--r-md);
+  color: var(--red);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
 .error-icon {
-  font-size: 14px;
+  flex-shrink: 0;
 }
 
 .error-text {
   font-size: 12px;
-  color: var(--red);
   font-weight: 500;
 }
 
@@ -474,9 +516,27 @@ onUnmounted(() => {
   margin-left: auto;
   border: 1px solid var(--red);
   border-radius: var(--r-sm);
-  background: transparent;
+  background: var(--bg-white);
   color: var(--red);
-  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
   cursor: pointer;
+  transition: transform 150ms var(--ease-out);
+}
+
+.retry-btn:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-btn,
+  .retry-btn {
+    transition: none;
+  }
+  .play-btn:active,
+  .retry-btn:active {
+    transform: none;
+  }
 }
 </style>

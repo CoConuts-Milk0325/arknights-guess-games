@@ -17,6 +17,7 @@
   if (!data || !Array.isArray(data.operators) || !Array.isArray(data.facts)) {
     ui["data-status"].textContent = "档案数据未加载";
     ui["start-button"].disabled = true;
+    ui["intro-screen"].hidden = false;
     return;
   }
 
@@ -420,6 +421,7 @@
     round = chooseRound();
     if (!round) {
       ui["data-status"].textContent = "当前档案未能生成唯一题目";
+      if (screen === "intro") showScreen("intro");
       return;
     }
     historyView = null;
@@ -600,4 +602,9 @@
   ui["start-button"].disabled = eligible.length === 0;
   renderRarityFilter();
   saveRecord();
+  if (eligible.length > 0) {
+    begin();
+  } else {
+    showScreen("intro");
+  }
 })();

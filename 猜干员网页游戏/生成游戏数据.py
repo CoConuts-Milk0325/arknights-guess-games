@@ -77,14 +77,14 @@ DAMAGE_NAMES = {"physical": "物理", "arts": "法术", "true": "真实", "eleme
 # 这些医疗分支的常态普攻是治疗，不产生对敌伤害；咒愈师另有法术攻击。
 # 分支依据：PRTS「分支一览」及各分支干员页面的分支信息。
 HEALING_ATTACK_BRANCHES = {"physician", "ringhealer", "wandermedic", "watchman", "healer", "chainhealer"}
-# PRTS「分支特性信息/data」写明这些分支可对空，回环射手依照
+# PRTS「分支特性信息/data」写明这些分支可对空，回环射手与阵地射手依照
 # 高台远程攻击的默认对空规则和分支无特殊限制判定。
 # 仅能攻击自身阻挡的飞行单位不计对空；阵法术师仅在发动攻击时适用。
 # 没有证据的分支继续保持未知。
 NORMAL_AIR_BRANCHES = {
     "agent", "tactician",
     "fastshot", "closerange", "longrange", "reaperrange", "aoesniper",
-    "siegesniper", "hunter", "skybreaker", "loopshooter",
+    "siegesniper", "hunter", "skybreaker", "loopshooter", "mechanizedrifleman",
     "lord", "shotprotector",
     "corecaster", "splashcaster", "blastcaster", "chain", "funnel",
     "mystic", "phalanx", "primcaster", "soulcaster",
@@ -757,7 +757,8 @@ def control_types(sources: list[tuple[str, str]]) -> set[str]:
                             continue
                     if code not in {"teleport", "silence"}:
                         passive_before = before
-                        if re.search(r"(?:敌人|敌方|目标)被$", before):
+                        if re.search(r"(?:敌人|敌方|目标)被$", before) or re.search(
+                                r"[使令让][^，；。]{0,30}(?:敌人|敌方|目标)[^，；。]{0,20}被$", before):
                             passive_before = before[:-1]
                         if re.search(r"(?:若|如果|当|攻击|对|敌人|目标).{0,35}(?:已经处于|已处于|处于|在被|(?<!未)被(?!(?:自身|友方|我方)?阻挡))[^，；。]{0,20}$", passive_before):
                             continue
@@ -2577,7 +2578,7 @@ def main() -> None:
         missing = "、".join(profile["name"] for index, profile in enumerate(profiles) if index not in fallback)
         raise ValueError(f"有干员无法组成唯一的四线索题目，拒绝发布不完整答案池：{missing}")
     released = {
-        "version": f"{data['资料说明'].get('来源提交') or 'local'}:{hashlib.sha256(raw).hexdigest()[:12]}:semantic-55",
+        "version": f"{data['资料说明'].get('来源提交') or 'local'}:{hashlib.sha256(raw).hexdigest()[:12]}:semantic-56",
         "operators": [{key: item[key] for key in ("id", "name", "profession", "rarity", "archive")} for item in profiles],
         "facts": facts, "byOperator": by_operator, "fallback": fallback,
     }

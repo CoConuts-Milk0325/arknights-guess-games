@@ -2,8 +2,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
-const REPORTS = 'D:/代码/配音猜干员/语音复核'
-const ROOT = process.argv[2] || 'D:/代码/配音猜干员/语音文件'
+const REPORTS = 'D:/代码/方舟-配音猜干员/语音复核'
+const ROOT = process.argv[2] || 'D:/代码/方舟-配音猜干员/语音文件'
 const BITRATES = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
 const RATES = [[44100, 48000, 32000], [24000, 16000, 22050], [11025, 12000, 8000]]
 

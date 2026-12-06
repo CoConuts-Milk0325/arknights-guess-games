@@ -24,8 +24,10 @@ execFileSync(npm, ['run', 'build', '--', '--base=/voice/'], { cwd: voice, stdio:
 
 await rm(output, { recursive: true, force: true });
 await mkdir(join(output, 'clues'), { recursive: true });
+await mkdir(join(output, 'shared'), { recursive: true });
 await mkdir(join(output, '干员档案展示版'), { recursive: true });
 
+await cp(join(root, 'shared'), join(output, 'shared'), { recursive: true });
 await cp(join(root, 'portal', 'index.html'), join(output, 'index.html'));
 await cp(join(root, 'portal', 'style.css'), join(output, 'style.css'));
 await cp(join(root, 'portal', 'assets'), join(output, 'assets'), { recursive: true });
@@ -45,7 +47,7 @@ await writeFile(voiceIndex, (await readFile(voiceIndex, 'utf8'))
   .replace('<head>', '<head>\n  <base href="/voice/">'));
 
 const archiveOutput = join(output, '干员档案展示版');
-for (const name of ['首页.html', '档案样式.css', '检索索引.js', '检索功能.js', '使用说明.md']) {
+for (const name of ['首页.html', '档案样式.css', '档案主题.js', '检索索引.js', '检索功能.js', '使用说明.md']) {
   await cp(join(archive, name), join(archiveOutput, name));
 }
 for (const name of ['干员档案', '非干员档案']) {

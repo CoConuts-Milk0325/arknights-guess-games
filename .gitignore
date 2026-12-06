@@ -25,6 +25,7 @@
 !/干员档案展示版/
 !/干员档案展示版/首页.html
 !/干员档案展示版/档案样式.css
+!/干员档案展示版/档案主题.js
 !/干员档案展示版/检索索引.js
 !/干员档案展示版/检索功能.js
 !/干员档案展示版/使用说明.md
@@ -37,6 +38,10 @@
 !/portal/
 !/portal/index.html
 !/portal/style.css
+!/shared/
+!/shared/tokens.css
+!/shared/theme.js
+!/DESIGN.md
 !/voice-guess-arknights/
 !/portal/assets/
 !/portal/assets/voice.webp

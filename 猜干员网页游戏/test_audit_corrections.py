@@ -358,9 +358,9 @@ class AuditCorrectionTests(unittest.TestCase):
                        if game.AUDITED.get(profile["id"], {}).get("air_damage")}
         self.assertFalse(normal_air & confirmed_no_air)
         self.assertFalse(special_air & confirmed_no_air)
-        # 2026-11 批次新增六名干员：冻河（游击手）计入普通对空，其余五名按
-        # PRTS 分支特性判定为无对空，总数由 434 人增至 440 人。
-        self.assertEqual((212, 50, 178),
+        # 2026-12 批次新增三名干员（莫菲丝·塑灵术师、初旬·咒愈师、罗兰·阵地射手），
+        # 均为远程常规对空分支，总数由 440 人增至 443 人。
+        self.assertEqual((215, 50, 178),
                          (len(normal_air), len(special_air), len(confirmed_no_air)))
         self.assertEqual(set(range(len(profiles))),
                          normal_air | special_air | confirmed_no_air)
@@ -743,6 +743,37 @@ class CoreSemanticRepairTests(unittest.TestCase):
 
     def test_inactive_skill_condition_is_not_activation_trigger(self):
         self.assertIsNone(game.skill_linked_effect("未开启技能时对周围敌人造成100点法术伤害", True))
+
+    def test_chuxun_causative_passive_root_and_202612_batch(self):
+        chuxun = self.clues("初旬")
+        self.assertIn("control:can:root", chuxun)
+        self.assertIn("combo:skill_damage_control:arts:root", chuxun)
+        self.assertNotIn("control:none", chuxun)
+        self.assertNotIn("combo:one_damage_no_control", chuxun)
+        self.assertEqual(
+            game.control_types([("技能", "使至多5个不同敌人进入初旬攻击范围后被束缚3秒")]),
+            {"root"},
+        )
+        for phrase in (
+            "攻击被束缚的敌人时伤害提升",
+            "敌人进入攻击范围后被束缚时受到额外法术伤害",
+            "若敌人处于束缚状态则额外造成法术伤害",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertEqual(game.control_types([("技能", phrase)]), set())
+
+        morphs = self.clues("莫菲丝")
+        self.assertIn("control:can:sleep", morphs)
+        self.assertIn("combo:skill_damage_control:arts:sleep", morphs)
+        self.assertIn("damage:over_time", morphs)
+        self.assertIn("range:expand", morphs)
+        self.assertIn("air:normal_attack", morphs)
+
+        roland = self.clues("罗兰")
+        self.assertIn("branch:identity:mechanizedrifleman", roland)
+        self.assertIn("air:normal_attack", roland)
+        self.assertIn("debuff:defense", roland)
+        self.assertIn("skill:refresh", roland)
 
 
 if __name__ == "__main__":

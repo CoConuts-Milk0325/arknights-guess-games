@@ -4,9 +4,9 @@ import path from 'node:path'
 // Join every downloaded clip with the bwiki column tag its URL appeared under.
 // A 中文-pool clip whose only tag is 日/联 is a column error waiting to be heard,
 // and a clip whose hash appears under several tags is the single-take case.
-const REPORTS = 'D:/代码/配音猜干员/语音复核'
+const REPORTS = 'D:/代码/方舟-配音猜干员/语音复核'
 const CACHE = path.join(process.cwd(), '.bwiki-cache', 'pages')
-const ROOT = 'D:/代码/配音猜干员/语音文件'
+const ROOT = 'D:/代码/方舟-配音猜干员/语音文件'
 
 const tagByHash = new Map()
 for (const file of fs.readdirSync(CACHE)) {

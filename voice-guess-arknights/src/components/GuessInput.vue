@@ -5,29 +5,38 @@
         ref="inputEl"
         class="guess-input"
         :value="modelValue"
+        :disabled="disabled"
         @input="onInput"
         @keydown.enter="onSubmit"
+        @keydown.down.prevent="moveHighlight(1)"
+        @keydown.up.prevent="moveHighlight(-1)"
         placeholder="输入干员名、外号或拼音"
+        autocomplete="off"
       />
-      <button class="submit-btn" @click="onSubmit">→</button>
+      <button class="submit-btn" type="button" :disabled="disabled || !results.length" @click="onSubmit" aria-label="提交猜测">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+        </svg>
+      </button>
     </div>
 
-    <div v-if="showDropdown && results.length" class="search-dropdown">
-      <div
+    <div v-if="showDropdown && results.length" class="search-dropdown" role="listbox">
+      <button
         v-for="(op, i) in results"
         :key="op.name"
+        type="button"
         class="search-item"
-        :class="{ highlighted: i === 0 }"
+        :class="{ highlighted: i === highlightedIndex }"
         @click="onSelect(op)"
         @mousemove="highlightedIndex = i"
       >
         <span class="search-name">{{ op.name }}</span>
-        <span class="search-sub">{{ op.profession }} · {{ op.nameEn }}</span>
-      </div>
+        <span class="search-sub">{{ op.profession }}<template v-if="op.nameEn"> · {{ op.nameEn }}</template></span>
+      </button>
     </div>
 
     <div v-if="history.length" class="history">
-      <div class="history-title">历史猜测</div>
+      <div class="history-title">猜错记录</div>
       <div class="history-list">
         <span
           v-for="(item, i) in history"
@@ -75,6 +84,11 @@ function onInput(e) {
   }
 }
 
+function moveHighlight(delta) {
+  if (!results.value.length) return
+  highlightedIndex.value = (highlightedIndex.value + delta + results.value.length) % results.value.length
+}
+
 function onSelect(op) {
   emit('update:modelValue', op.name)
   showDropdown.value = false
@@ -83,9 +97,7 @@ function onSelect(op) {
 }
 
 function onSubmit() {
-  // 无匹配候选时无法提交
   if (!results.value.length) return
-  // 自动匹配第一个候选
   const op = results.value[highlightedIndex.value] || results.value[0]
   onSelect(op)
 }
@@ -100,131 +112,126 @@ defineExpose({ focus })
 <style scoped>
 .guess-area {
   background: var(--bg-white);
+  border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  padding: 20px;
-  box-shadow: var(--shadow-md);
-  margin-bottom: 16px;
+  padding: 18px;
   position: relative;
 }
 
 .input-row {
+  display: flex;
+  gap: 8px;
   position: relative;
 }
 
 .guess-input {
-  width: 100%;
-  padding: 14px 48px 14px 18px;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
   background: var(--bg-warm);
-  border: 2px solid transparent;
+  border: 1px solid var(--border-strong);
   border-radius: var(--r-md);
-  font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 14px;
   color: var(--text);
   outline: none;
-  transition: all 0.2s;
-}
-
-.guess-input::placeholder {
-  color: var(--text-muted);
-  font-weight: 400;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .guess-input:focus {
   border-color: var(--accent);
-  background: white;
-  box-shadow: 0 0 0 4px rgba(232, 101, 42, 0.08);
+  background: var(--bg-white);
+}
+
+.guess-input::placeholder {
+  color: var(--text-muted);
 }
 
 .submit-btn {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 38px;
-  height: 38px;
-  border-radius: var(--r-sm);
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
   border: none;
+  border-radius: var(--r-md);
   background: var(--accent);
-  color: white;
-  font-size: 16px;
-  cursor: pointer;
-  display: flex;
+  color: var(--accent-fg);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
-  opacity: 0;
-  pointer-events: none;
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease;
 }
 
-.guess-input:focus ~ .submit-btn {
-  opacity: 1;
-  pointer-events: auto;
+.submit-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
-.submit-btn:hover {
-  background: var(--accent-hover);
+@media (hover: hover) and (pointer: fine) {
+  .submit-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+}
+
+.submit-btn:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .search-dropdown {
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  top: 54px;
-  background: white;
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-lg);
-  z-index: 10;
-  max-height: 240px;
+  margin-top: 8px;
+  max-height: 248px;
   overflow-y: auto;
-  border: 1px solid var(--border-light);
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--bg-white);
+  box-shadow: var(--pop-shadow);
 }
 
 .search-item {
-  padding: 10px 16px;
-  cursor: pointer;
+  width: 100%;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  transition: background 0.15s;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
 }
 
-.search-item:hover,
-.search-item.highlighted {
-  background: var(--bg-warm);
+.search-item:last-child {
+  border-bottom: none;
 }
 
 .search-item.highlighted {
   background: var(--accent-light);
-}
-
-.search-item:first-child {
-  border-radius: var(--r-md) var(--r-md) 0 0;
-}
-
-.search-item:last-child {
-  border-radius: 0 0 var(--r-md) var(--r-md);
+  color: var(--accent);
 }
 
 .search-name {
-  font-weight: 500;
   font-size: 14px;
+  font-weight: 600;
 }
 
 .search-sub {
   font-size: 12px;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .history {
   margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 }
 
 .history-title {
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+  color: var(--text-muted);
   margin-bottom: 8px;
 }
 
@@ -238,10 +245,10 @@ defineExpose({ focus })
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 12px;
-  border-radius: var(--r-full);
-  font-size: 13px;
-  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .history-chip.wrong {
@@ -254,7 +261,13 @@ defineExpose({ focus })
   color: var(--green);
 }
 
-.chip-icon {
-  font-size: 12px;
+@media (prefers-reduced-motion: reduce) {
+  .submit-btn,
+  .guess-input {
+    transition: none;
+  }
+  .submit-btn:active {
+    transform: none;
+  }
 }
 </style>

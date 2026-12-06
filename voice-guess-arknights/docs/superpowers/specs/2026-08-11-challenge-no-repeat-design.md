@@ -5,7 +5,7 @@
 
 ## 背景
 
-当前挑战模式每道题随机选择干员，仅通过 `lastOperatorName` 避免"连续重复"（`gameEngine.js` 的 `selectRandomOperator`）。用户希望在挑战模式内**全程不重复**干员，参考 `D:\代码\猜干员\arknights-wordle-202606` 的 `challengeService.js` 实现。
+当前挑战模式每道题随机选择干员，仅通过 `lastOperatorName` 避免"连续重复"（`gameEngine.js` 的 `selectRandomOperator`）。用户希望在挑战模式内**全程不重复**干员，参考 `D:\代码\方舟-猜干员网页打包版\arknights-wordle-202606` 的 `challengeService.js` 实现。
 
 ## 需求
 

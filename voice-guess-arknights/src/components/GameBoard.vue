@@ -1,163 +1,189 @@
 <template>
-  <div class="game-board">
-    <div class="header">
-      <div class="logo">🎧 语音猜干员</div>
-      <div class="header-sub">听声音，猜干员</div>
-      <div class="credit">数据来源<a href="https://prts.wiki" target="_blank">prts.wiki</a>，音频主要来自<a href="https://wiki.biligame.com/arknights" target="_blank">明日方舟BWiki</a>，感谢伟大的wiki及工作人员</div>
-    </div>
+  <div class="voice-page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h2l2-5 3 10 3-8 2 5 2-2h4"/>
+            </svg>
+          </span>
+          <h1 class="logo">语音猜干员</h1>
+        </div>
 
-    <!-- 挑战设置页面 -->
-    <template v-if="showChallengeSetup">
-      <div class="challenge-setup">
-        <button class="back-btn" @click="showChallengeSetup = false">← 返回</button>
-        <div class="setup-card">
-          <h2 class="setup-title">🏆 挑战模式</h2>
-          <p class="setup-desc">{{ settings.questionCount }}道题，看看你能拿多少分</p>
-
-          <div class="setting-group">
-            <div class="setting-label">输入模式</div>
-            <div class="toggle-group">
-              <button class="toggle-option" :class="{ active: settings.inputMode === 'typing' }" @click="settings.inputMode = 'typing'">输入模式</button>
-              <button class="toggle-option" :class="{ active: settings.inputMode === 'choice' }" @click="settings.inputMode = 'choice'">选择模式</button>
-            </div>
+        <div class="top-controls" v-if="!showChallengeSetup">
+          <div class="mode-switch" role="group" aria-label="作答方式">
+            <button type="button" class="mode-btn" :class="{ active: settings.inputMode === 'choice' }" @click="settings.inputMode = 'choice'">选择</button>
+            <button type="button" class="mode-btn" :class="{ active: settings.inputMode === 'typing' }" @click="settings.inputMode = 'typing'">输入</button>
           </div>
+          <button type="button" class="ctrl-btn" :class="{ active: showText }" @click="showText = !showText">
+            {{ showText ? '台词 开' : '台词' }}
+          </button>
+          <button type="button" class="ctrl-btn" @click="showChallengeSetup = true">挑战</button>
+          <button type="button" class="ctrl-btn" @click="showSettings = true">设置</button>
+          <button type="button" class="theme-toggle-btn" :aria-label="isDark ? '切换至浅色模式' : '切换至深色模式'" :title="isDark ? '切换至浅色模式' : '切换至深色模式'" @click="toggleTheme">
+            <svg v-if="isDark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+        </div>
 
-          <div class="setting-group">
-            <div class="setting-label">语音语言</div>
-            <div class="check-group">
-              <div class="check-item" :class="{ checked: settings.languages.includes('中文') }" @click="toggleLang('中文')">
-                <div class="check-box">{{ settings.languages.includes('中文') ? '✓' : '' }}</div>
-                中文配音
-              </div>
-              <div class="check-item" :class="{ checked: settings.languages.includes('日文') }" @click="toggleLang('日文')">
-                <div class="check-box">{{ settings.languages.includes('日文') ? '✓' : '' }}</div>
-                日文配音
-              </div>
-            </div>
-          </div>
-
-          <div class="setting-group">
-            <div class="setting-label">干员星级</div>
-            <div class="check-group">
-              <div v-for="star in 6" :key="star" class="check-item" :class="{ checked: settings.selectedStars.includes(star) }" @click="toggleStar(star)">
-                <div class="check-box">{{ settings.selectedStars.includes(star) ? '✓' : '' }}</div>
-                {{ '★'.repeat(star) }}
-              </div>
-            </div>
-          </div>
-
-          <div class="setting-group">
-            <div class="setting-label">题目数量</div>
-            <div class="slider-container">
-              <div class="slider-header">
-                <span class="slider-desc">题数</span>
-                <span class="slider-value">{{ settings.questionCount }}</span>
-              </div>
-              <input type="range" class="slider" min="3" max="20" v-model.number="settings.questionCount" />
-              <div class="slider-labels"><span>3</span><span>11</span><span>20</span></div>
-            </div>
-          </div>
-
-          <div class="setting-group">
-            <div class="setting-label">每题最大猜测次数</div>
-            <div class="slider-container">
-              <div class="slider-header">
-                <span class="slider-desc">总次数上限</span>
-                <span class="slider-value">{{ settings.maxGuesses }}</span>
-              </div>
-              <input type="range" class="slider" min="3" max="30" v-model.number="settings.maxGuesses" />
-              <div class="slider-labels"><span>3</span><span>15</span><span>30</span></div>
-            </div>
-          </div>
-
-          <div class="setting-group">
-            <div class="setting-label">猜几次后播下一条语音</div>
-            <div class="slider-container">
-              <div class="slider-header">
-                <span class="slider-desc">每条次数</span>
-                <span class="slider-value">{{ settings.guessesPerClip }}</span>
-              </div>
-              <input type="range" class="slider" min="1" max="10" v-model.number="settings.guessesPerClip" />
-              <div class="slider-labels"><span>1</span><span>5</span><span>10</span></div>
-            </div>
-          </div>
-
-          <div class="setting-group">
-            <div class="setting-label">语音类型</div>
-            <div class="check-group">
-              <div v-for="vt in voiceTypesList" :key="vt" class="check-item" :class="{ checked: settings.voiceTypes.includes(vt) }" @click="toggleVoiceType(vt)">
-                <div class="check-box">{{ settings.voiceTypes.includes(vt) ? '✓' : '' }}</div>
-                {{ vt }}
-              </div>
-            </div>
-          </div>
-
-          <button class="start-btn" :disabled="checkingChallenge" @click="startChallenge">{{ checkingChallenge ? '检查题目中...' : '开始挑战' }}</button>
-          <div v-if="setupError" class="setup-error">⚠️ {{ setupError }}</div>
+        <div class="top-controls" v-else>
+          <button type="button" class="ctrl-btn" @click="showChallengeSetup = false">← 返回</button>
+          <button type="button" class="theme-toggle-btn" :aria-label="isDark ? '切换至浅色模式' : '切换至深色模式'" @click="toggleTheme">
+            <svg v-if="isDark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
         </div>
       </div>
-    </template>
+    </header>
 
-    <!-- 主页面 -->
-    <template v-else>
-      <div class="top-controls">
-        <button class="ctrl-btn" :class="{ active: settings.inputMode === 'typing' }" @click="settings.inputMode = settings.inputMode === 'typing' ? 'choice' : 'typing'">
-          ⌨ {{ settings.inputMode === 'typing' ? '输入模式' : '选择模式' }}
-        </button>
-        <button class="ctrl-btn text-toggle" :class="{ active: showText }" @click="showText = !showText">
-          {{ showText ? '文本 开' : '文本' }}
-        </button>
-        <button class="ctrl-btn" @click="showChallengeSetup = true">🏆 挑战</button>
-        <button class="ctrl-btn" @click="showSettings = true">⚙ 设置</button>
-      </div>
+    <main class="game-board">
+      <!-- 挑战设置页面 -->
+      <template v-if="showChallengeSetup">
+        <div class="challenge-setup">
+          <div class="setup-card">
+            <h2 class="setup-title">挑战模式</h2>
+            <p class="setup-desc">{{ settings.questionCount }} 道题连续作答，看你能拿多少分。</p>
 
-      <div v-if="loading" class="loading-state">
-        <div class="loading-text">加载中...</div>
-      </div>
-      <div v-else-if="questionError" class="setup-error" role="alert">
-        {{ questionError }}
-        <button class="ctrl-btn" @click="startNewQuestion">重试</button>
-      </div>
+            <div class="setup-grid">
+              <div class="setting-group">
+                <div class="setting-label">作答方式</div>
+                <div class="toggle-group">
+                  <button type="button" class="toggle-option" :class="{ active: settings.inputMode === 'choice' }" @click="settings.inputMode = 'choice'">选择模式</button>
+                  <button type="button" class="toggle-option" :class="{ active: settings.inputMode === 'typing' }" @click="settings.inputMode = 'typing'">输入模式</button>
+                </div>
+              </div>
 
-      <template v-else>
-        <ChallengeBar v-if="inChallenge" :streak="challenge.streak" :score="challenge.score" :current="challenge.currentQuestion" :total="challenge.totalQuestions" />
+              <div class="setting-group">
+                <div class="setting-label">语音语言</div>
+                <div class="check-group">
+                  <button type="button" class="check-item" :class="{ checked: settings.languages.includes('中文') }" @click="toggleLang('中文')">中文配音</button>
+                  <button type="button" class="check-item" :class="{ checked: settings.languages.includes('日文') }" @click="toggleLang('日文')">日文配音</button>
+                </div>
+              </div>
+            </div>
 
-        <SummaryReport v-if="inChallenge && challenge.isComplete && showSummary" v-bind="summaryData" @restart="showChallengeSetup = true" />
+            <div class="setting-group">
+              <div class="setting-label">干员星级</div>
+              <div class="check-group">
+                <button v-for="star in 6" :key="star" type="button" class="check-item" :class="{ checked: settings.selectedStars.includes(star) }" @click="toggleStar(star)">
+                  {{ star }}★
+                </button>
+              </div>
+            </div>
 
-        <template v-else-if="currentQuestion">
-          <!-- 显示所有已加载的语音 -->
-          <div v-for="(clip, idx) in displayedClips" :key="'clip-' + idx" class="clip-wrapper">
-            <AudioPlayer
-              :url="clip.url"
-              :alt="clip.alt || ''"
-              :language="clip.language"
-              :voiceType="clip.type"
-              :clipIndex="idx + 1"
-              :guessesLeft="idx === displayedClips.length - 1 ? guessesLeftForClip : 0"
-              :text="showText ? (clip.text || '') : ''"
-              :active="idx === displayedClips.length - 1"
-              @skip="onAudioSkip(idx)"
-            />
+            <div class="setup-sliders">
+              <div class="slider-container">
+                <div class="slider-header">
+                  <span class="slider-desc">题目数量</span>
+                  <span class="slider-value">{{ settings.questionCount }}</span>
+                </div>
+                <input type="range" class="slider" min="3" max="20" v-model.number="settings.questionCount" />
+                <div class="slider-labels"><span>3</span><span>11</span><span>20</span></div>
+              </div>
+
+              <div class="slider-container">
+                <div class="slider-header">
+                  <span class="slider-desc">每题最多猜几次</span>
+                  <span class="slider-value">{{ settings.maxGuesses }}</span>
+                </div>
+                <input type="range" class="slider" min="3" max="30" v-model.number="settings.maxGuesses" />
+                <div class="slider-labels"><span>3</span><span>15</span><span>30</span></div>
+              </div>
+
+              <div class="slider-container">
+                <div class="slider-header">
+                  <span class="slider-desc">猜错几次换下一条</span>
+                  <span class="slider-value">{{ settings.guessesPerClip }}</span>
+                </div>
+                <input type="range" class="slider" min="1" max="10" v-model.number="settings.guessesPerClip" />
+                <div class="slider-labels"><span>1</span><span>5</span><span>10</span></div>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-label">语音类型</div>
+              <div class="check-group">
+                <button v-for="vt in voiceTypesList" :key="vt" type="button" class="check-item" :class="{ checked: settings.voiceTypes.includes(vt) }" @click="toggleVoiceType(vt)">
+                  {{ vt }}
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="start-btn" :disabled="checkingChallenge" @click="startChallenge">
+              {{ checkingChallenge ? '检查题目中…' : '开始挑战 →' }}
+            </button>
+            <div v-if="setupError" class="setup-error" role="alert">{{ setupError }}</div>
           </div>
+        </div>
+      </template>
 
-          <!-- 猜对时卡片显示在语音和选项中间 -->
-          <ResultCard v-if="showResult" :operator="currentQuestion.operator" :correct="lastGuessCorrect" :clipsUsed="currentClipIndex" :isLast="inChallenge && challenge.isComplete" @next="nextQuestion" />
+      <!-- 主页面 -->
+      <template v-else>
+        <div v-if="loading" class="loading-state">
+          <div class="loading-text">正在加载题目…</div>
+        </div>
+        <div v-else-if="questionError" class="error-panel" role="alert">
+          <p>{{ questionError }}</p>
+          <button type="button" class="ctrl-btn" @click="startNewQuestion">重试</button>
+        </div>
 
-          <!-- 未猜对时显示输入 -->
-          <template v-if="!showResult">
-            <GuessInput v-if="settings.inputMode === 'typing'" v-model="guessText" :operators="operators" :history="currentHistory" :disabled="showResult" @submit="onGuess" ref="guessInputRef" />
-            <ChoiceMode v-else :choices="currentChoices" :history="currentHistory" @select="onGuess" />
-          </template>
+        <template v-else>
+          <ChallengeBar v-if="inChallenge" :streak="challenge.streak" :score="challenge.score" :current="challenge.currentQuestion" :total="challenge.totalQuestions" />
+
+          <SummaryReport v-if="inChallenge && challenge.isComplete && showSummary" v-bind="summaryData" @restart="showChallengeSetup = true" />
+
+          <div v-else-if="currentQuestion" class="workbench">
+            <!-- 左栏：递进式语音播放器列表 -->
+            <div class="clips-column">
+              <div v-for="(clip, idx) in displayedClips" :key="'clip-' + idx" class="clip-wrapper">
+                <AudioPlayer
+                  :url="clip.url"
+                  :alt="clip.alt || ''"
+                  :language="clip.language"
+                  :voiceType="clip.type"
+                  :clipIndex="idx + 1"
+                  :guessesLeft="idx === displayedClips.length - 1 ? guessesLeftForClip : 0"
+                  :text="showText ? (clip.text || '') : ''"
+                  :active="idx === displayedClips.length - 1"
+                  @skip="onAudioSkip(idx)"
+                />
+              </div>
+            </div>
+
+            <!-- 右栏：作答区或带干员头像的结算卡片 -->
+            <div class="answer-column">
+              <ResultCard v-if="showResult" :operator="currentQuestion.operator" :correct="lastGuessCorrect" :clipsUsed="currentClipIndex" :isLast="inChallenge && challenge.isComplete" @next="nextQuestion" />
+
+              <template v-else>
+                <GuessInput v-if="settings.inputMode === 'typing'" v-model="guessText" :operators="operators" :history="currentHistory" :disabled="showResult" @submit="onGuess" ref="guessInputRef" />
+                <ChoiceMode v-else :choices="currentChoices" :history="currentHistory" @select="onGuess" />
+              </template>
+            </div>
+          </div>
         </template>
       </template>
-    </template>
+    </main>
 
     <footer class="site-footer">
-      <nav class="creator-links" aria-label="创作者链接">
-        <a href="https://space.bilibili.com/389249150" target="_blank" rel="noopener noreferrer">B站</a>
-        <a href="https://www.douyin.com/user/MS4wLjABAAAA10EENdMMtzEytWZPzF2JCIGRJuP30J1V7nXfERlqHH4" target="_blank" rel="noopener noreferrer">抖音</a>
-        <a href="https://github.com/CoConuts-Milk0325/arknights-operator-guess" target="_blank" rel="noopener noreferrer">GitHub</a>
-      </nav>
+      <div class="footer-inner">
+        <span class="credit">数据来源 <a href="https://prts.wiki" target="_blank" rel="noopener noreferrer">prts.wiki</a> · 音频来自 <a href="https://wiki.biligame.com/arknights" target="_blank" rel="noopener noreferrer">明日方舟BWiki</a></span>
+        <nav class="creator-links" aria-label="创作者链接">
+          <a href="https://space.bilibili.com/389249150" target="_blank" rel="noopener noreferrer">B站</a>
+          <a href="https://www.douyin.com/user/MS4wLjABAAAA10EENdMMtzEytWZPzF2JCIGRJuP30J1V7nXfERlqHH4" target="_blank" rel="noopener noreferrer">抖音</a>
+          <a href="https://github.com/CoConuts-Milk0325/arknights-operator-guess" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </div>
     </footer>
 
     <SettingsDrawer
@@ -203,6 +229,33 @@ const inChallenge = ref(false)
 const lastOperatorName = ref(null)
 const targetOperator = ref(null)
 const audioKey = ref(0)
+const isDark = ref(false)
+
+function applyThemeState(theme) {
+  const next = theme === 'dark' ? 'dark' : 'light'
+  isDark.value = next === 'dark'
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.theme = next
+    const schemeMeta = document.querySelector('meta[name="color-scheme"]')
+    if (schemeMeta) schemeMeta.setAttribute('content', next)
+    const colorMeta = document.querySelector('meta[name="theme-color"]')
+    if (colorMeta) colorMeta.setAttribute('content', next === 'dark' ? '#101318' : '#F6F7F8')
+  }
+}
+
+function readSavedTheme() {
+  try {
+    const saved = localStorage.getItem('ri-terminal-theme')
+    if (saved === 'dark' || saved === 'light') return saved
+  } catch (_) {}
+  return 'light'
+}
+
+function toggleTheme() {
+  const next = isDark.value ? 'light' : 'dark'
+  try { localStorage.setItem('ri-terminal-theme', next) } catch (_) {}
+  applyThemeState(next)
+}
 
 const voiceTypesList = VOICE_TYPES
 
@@ -261,6 +314,12 @@ const summaryData = computed(() => generateSummary(challenge.value))
 
 // Load voice index (small file)
 onMounted(async () => {
+  applyThemeState(readSavedTheme())
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'ri-terminal-theme') applyThemeState(readSavedTheme())
+    })
+  }
   try {
     operators.value = await loadOperators()
     // Index file loaded - voice data loaded on-demand per operator
@@ -613,55 +672,476 @@ watch([() => settings.inputMode, () => settings.maxGuesses], () => {
 </script>
 
 <style scoped>
-.game-board { position: relative; z-index: 1; max-width: 440px; margin: 0 auto; min-height: 100vh; padding: 24px 20px; display: flex; flex-direction: column; }
-.header { text-align: center; padding: 8px 0 20px; }
-.logo { font-family: var(--font-display); font-weight: 800; font-size: 30px; letter-spacing: -0.5px; }
-.header-sub { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
-.credit { font-size: 11px; color: var(--text-muted); margin-top: 8px; }
-.credit a { color: var(--accent); text-decoration: none; }
-.credit a:hover { text-decoration: underline; }
-.top-controls { display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-.ctrl-btn { display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--bg-white); border: 1.5px solid var(--border); border-radius: var(--r-full); font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--text-secondary); cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-sm); }
-.ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
-.ctrl-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
-.text-toggle { font-size: 14px; padding: 8px 12px; }
-.loading-state { display: flex; justify-content: center; align-items: center; min-height: 200px; }
-.loading-text { font-size: 16px; color: var(--text-muted); }
-
-.clip-wrapper {
-  margin-bottom: 12px;
+.voice-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
-.site-footer { margin-top: auto; padding-top: 32px; }
-.creator-links { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 16px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; line-height: 1.5; }
-.creator-links a { padding: 5px 0; color: var(--text-secondary); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
-.creator-links a:hover { color: var(--accent); text-decoration-color: currentColor; }
-.creator-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
-.challenge-setup { flex: 1; }
-.back-btn { display: flex; align-items: center; gap: 4px; padding: 8px 16px; background: none; border: none; font-family: var(--font-body); font-size: 14px; color: var(--text-secondary); cursor: pointer; margin-bottom: 16px; transition: color 0.2s; }
-.back-btn:hover { color: var(--accent); }
-.setup-card { background: var(--bg-white); border-radius: var(--r-lg); padding: 28px; box-shadow: var(--shadow-lg); }
-.setup-title { font-family: var(--font-display); font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 4px; }
-.setup-desc { text-align: center; color: var(--text-secondary); font-size: 13px; margin-bottom: 24px; }
-.setting-group { margin-bottom: 20px; }
-.setting-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
-.toggle-group { display: flex; background: var(--bg-warm); border-radius: var(--r-md); padding: 4px; gap: 4px; }
-.toggle-option { flex: 1; padding: 10px; border-radius: var(--r-sm); border: none; background: transparent; font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--text-secondary); cursor: pointer; transition: all 0.2s; text-align: center; }
-.toggle-option.active { background: white; color: var(--text); box-shadow: var(--shadow-sm); font-weight: 600; }
-.check-group { display: flex; gap: 8px; flex-wrap: wrap; }
-.check-item { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--bg-warm); border-radius: var(--r-sm); cursor: pointer; transition: all 0.2s; font-size: 13px; font-weight: 500; color: var(--text-secondary); border: 1.5px solid transparent; user-select: none; }
-.check-item:hover { background: white; }
-.check-item.checked { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
-.check-box { width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all 0.2s; flex-shrink: 0; }
-.check-item.checked .check-box { background: var(--accent); border-color: var(--accent); color: white; }
-.slider-container { background: var(--bg-warm); border-radius: var(--r-md); padding: 16px; }
-.slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.slider-desc { font-size: 13px; color: var(--text-secondary); }
-.slider-value { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--accent); }
-.slider-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 8px; }
-.slider { -webkit-appearance: none; width: 100%; height: 6px; background: var(--border); border-radius: 3px; outline: none; }
-.slider::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); cursor: pointer; box-shadow: 0 2px 8px rgba(232,101,42,0.3); border: 3px solid white; transition: transform 0.15s; }
-.slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
-.start-btn { width: 100%; margin-top: 8px; padding: 14px; background: var(--accent); color: white; border: none; border-radius: var(--r-md); font-family: var(--font-body); font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(232,101,42,0.2); }
-.start-btn:hover { background: var(--accent-hover); box-shadow: 0 6px 20px rgba(232,101,42,0.3); transform: translateY(-1px); }
-.setup-error { margin-top: 12px; padding: 10px 14px; background: #fef2f2; border: 1px solid #fecaca; color: var(--red); border-radius: var(--r-md); font-size: 13px; font-weight: 500; text-align: center; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 10px clamp(16px, 4vw, 28px);
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  background: var(--accent-light);
+  color: var(--accent);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.logo {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mode-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-warm);
+}
+
+.mode-btn {
+  padding: 5px 11px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.mode-btn.active {
+  background: var(--bg-white);
+  color: var(--text);
+}
+
+.ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 12px;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out), border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.ctrl-btn:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ctrl-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.ctrl-btn.active {
+  background: var(--accent-light);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+.theme-toggle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-white);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out), border-color 150ms ease, color 150ms ease;
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+}
+
+.game-board {
+  flex: 1;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vh, 36px) clamp(16px, 4vw, 28px) 44px;
+}
+
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.clips-column {
+  display: grid;
+  gap: 12px;
+}
+
+.answer-column {
+  position: sticky;
+  top: 82px;
+}
+
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 220px;
+}
+
+.loading-text {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.error-panel {
+  max-width: 480px;
+  margin: 32px auto;
+  padding: 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  background: var(--red-light);
+  color: var(--red);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+/* 挑战设置页 */
+.challenge-setup {
+  max-width: 660px;
+  margin: 0 auto;
+}
+
+.setup-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 24px;
+}
+
+.setup-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.setup-desc {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.setup-sliders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.setting-group {
+  margin-bottom: 18px;
+}
+
+.setting-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.toggle-group {
+  display: flex;
+  background: var(--bg-warm);
+  border-radius: var(--r-md);
+  padding: 3px;
+  gap: 3px;
+}
+
+.toggle-option {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.toggle-option.active {
+  background: var(--bg-white);
+  color: var(--text);
+}
+
+.check-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.check-item {
+  padding: 7px 12px;
+  background: var(--bg-warm);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: transform 150ms var(--ease-out), border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.check-item:active {
+  transform: scale(0.96);
+}
+
+.check-item.checked {
+  background: var(--accent-light);
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+.slider-container {
+  background: var(--bg-warm);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+}
+
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.slider-desc {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.slider-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border-strong);
+  border-radius: 999px;
+  outline: none;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg-white);
+  cursor: pointer;
+}
+
+.start-btn {
+  width: 100%;
+  margin-top: 6px;
+  min-height: 46px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  border: none;
+  border-radius: var(--r-md);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .start-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+}
+
+.start-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.start-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.setup-error {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--red-light);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  color: var(--red);
+  border-radius: var(--r-md);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* 底栏 */
+.site-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+}
+
+.footer-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px clamp(16px, 4vw, 28px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.credit a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .credit a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+}
+
+.creator-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.creator-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 4px 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .creator-links a:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 820px) {
+  .workbench {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .answer-column {
+    position: static;
+  }
+  .setup-grid,
+  .setup-sliders {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctrl-btn,
+  .theme-toggle-btn,
+  .check-item,
+  .start-btn {
+    transition: none;
+  }
+  .ctrl-btn:active,
+  .theme-toggle-btn:active,
+  .check-item:active,
+  .start-btn:active {
+    transform: none;
+  }
+}
 </style>

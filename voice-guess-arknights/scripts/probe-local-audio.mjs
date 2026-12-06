@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-const ROOT = process.argv[2] || 'D:/代码/配音猜干员/语音文件'
+const ROOT = process.argv[2] || 'D:/代码/方舟-配音猜干员/语音文件'
 const SAMPLE = Number(process.argv[3] || 3000)
 
 const BITRATES = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]

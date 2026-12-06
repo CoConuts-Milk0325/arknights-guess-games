@@ -6,7 +6,7 @@ const CACHE = path.join(process.cwd(), '.bwiki-cache', 'asr-local')
 const KEY = fs.readFileSync(path.join(process.cwd(), '.env.local'), 'utf8').match(/SILICONFLOW_API_KEY=(.+)/)[1].trim()
 const MODEL = process.env.ASR_MODEL || 'XingChenAGI/XingChenASR-V3.2-Ultra'
 
-const ROOT = 'D:/代码/配音猜干员/语音文件'
+const ROOT = 'D:/代码/方舟-配音猜干员/语音文件'
 const argv = process.argv.slice(2)
 const listAt = argv.indexOf('--list')
 const entries = listAt >= 0

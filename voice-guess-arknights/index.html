@@ -1,10 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6F7F8">
   <title>语音猜干员</title>
-  <!-- fonts removed - use system fonts -->
+  <script>
+    try {
+      var t = localStorage.getItem('ri-terminal-theme');
+      if (t === 'dark' || t === 'light') {
+        document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="color-scheme"]').content = t;
+        document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#101318' : '#F6F7F8';
+      }
+    } catch (_) {}
+  </script>
   <link rel="preconnect" href="https://voice-guess.coconutsmilk.top">
 </head>
 <body>

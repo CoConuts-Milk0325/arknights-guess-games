@@ -1,6 +1,6 @@
 # 双游戏单仓库合并 Implementation Plan
 
-Goal: 在 D:\代码\明日方舟 中维护线索与语音两款游戏；不再依赖子模块或独立语音目录。
+Goal: 在 D:\代码\方舟-总站与数据源 中维护线索与语音两款游戏；不再依赖子模块或独立语音目录。
 Architecture: 保留 portal、clues、voice 三个发布入口和现有 build.mjs；语音目录保持原名但改为普通源码。
 Tech Stack: Node.js 24、Vue 3、Vite、原生 HTML/JavaScript、Cloudflare Pages。
 Authorization: 用户已选择单项目方案并明确要求直接完成合并，按已确认的六步方案在当前目录执行。

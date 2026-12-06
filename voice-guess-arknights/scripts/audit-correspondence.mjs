@@ -2,8 +2,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
-const REPORTS = 'D:/代码/配音猜干员/语音复核'
-const ROOT = 'D:/代码/配音猜干员/语音文件'
+const REPORTS = 'D:/代码/方舟-配音猜干员/语音复核'
+const ROOT = 'D:/代码/方舟-配音猜干员/语音文件'
 const lines = fs.readFileSync(path.join(ROOT, 'manifest.tsv'), 'utf8').trim().split('\n').slice(1)
 const rows = lines.map(line => {
   const [name, language, category, text, file, url] = line.split('\t')

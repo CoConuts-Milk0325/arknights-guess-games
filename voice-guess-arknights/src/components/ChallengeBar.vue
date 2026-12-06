@@ -1,18 +1,24 @@
 <template>
   <div class="challenge-bar">
-    <div class="challenge-item">
-      <div class="challenge-label">当前连胜</div>
-      <div class="challenge-value">{{ streak }}</div>
+    <div class="challenge-tag">
+      <span class="tag-dot" aria-hidden="true"></span>
+      <span>挑战模式</span>
     </div>
-    <div class="challenge-divider"></div>
-    <div class="challenge-item">
-      <div class="challenge-label">本轮得分</div>
-      <div class="challenge-value">{{ score }}</div>
-    </div>
-    <div class="challenge-divider"></div>
-    <div class="challenge-item">
-      <div class="challenge-label">进度</div>
-      <div class="challenge-value">{{ current }}/{{ total }}</div>
+    <div class="challenge-metrics">
+      <div class="challenge-item">
+        <span class="challenge-label">连胜</span>
+        <strong class="challenge-value">{{ streak }}</strong>
+      </div>
+      <div class="challenge-divider" aria-hidden="true"></div>
+      <div class="challenge-item">
+        <span class="challenge-label">得分</span>
+        <strong class="challenge-value">{{ score }}</strong>
+      </div>
+      <div class="challenge-divider" aria-hidden="true"></div>
+      <div class="challenge-item">
+        <span class="challenge-label">进度</span>
+        <strong class="challenge-value">{{ current }}<small>/{{ total }}</small></strong>
+      </div>
     </div>
   </div>
 </template>
@@ -31,35 +37,65 @@ defineProps({
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 20px;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 12px 18px;
   background: var(--bg-white);
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
-  box-shadow: var(--shadow-sm);
   margin-bottom: 20px;
 }
 
+.challenge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.tag-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.challenge-metrics {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
 .challenge-item {
-  text-align: center;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
 }
 
 .challenge-label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
-  font-weight: 500;
-  letter-spacing: 0.5px;
 }
 
 .challenge-value {
-  font-family: var(--font-display);
-  font-size: 20px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
   font-weight: 700;
-  color: var(--accent);
-  margin-top: 2px;
+  color: var(--text);
+}
+
+.challenge-value small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
 .challenge-divider {
   width: 1px;
-  height: 32px;
+  height: 16px;
   background: var(--border);
 }
 </style>

@@ -1,22 +1,22 @@
 <template>
   <div class="guess-area">
-    <div class="choices-area">
-      <div class="choice-row">
-        <button
-          v-for="(opt, i) in choices"
-          :key="opt.name"
-          class="choice-card"
-          :class="{ wrong: wrongNames.has(opt.name) }"
-          @click="$emit('select', opt.name)"
-        >
-          <div class="choice-letter">{{ letters[i] }}</div>
-          <div class="choice-text">{{ opt.name }}</div>
-        </button>
-      </div>
+    <div class="choice-row">
+      <button
+        v-for="(opt, i) in choices"
+        :key="opt.name"
+        type="button"
+        class="choice-card"
+        :class="{ wrong: wrongNames.has(opt.name) }"
+        :disabled="wrongNames.has(opt.name)"
+        @click="$emit('select', opt.name)"
+      >
+        <span class="choice-letter">{{ letters[i] || (i + 1) }}</span>
+        <span class="choice-text">{{ opt.name }}</span>
+      </button>
     </div>
 
     <div v-if="history.length" class="history">
-      <div class="history-title">历史猜测</div>
+      <div class="history-title">已猜过</div>
       <div class="history-list">
         <span
           v-for="(item, i) in history"
@@ -54,83 +54,98 @@ const letters = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
 <style scoped>
 .guess-area {
   background: var(--bg-white);
+  border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  padding: 20px;
-  box-shadow: var(--shadow-md);
-  margin-bottom: 16px;
+  padding: 18px;
 }
 
-.choices-area {
-  display: flex;
-  flex-direction: column;
+.choice-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
 .choice-card {
   width: 100%;
-  padding: 14px 16px;
+  min-height: 46px;
+  padding: 10px 12px;
   background: var(--bg-white);
-  border: 2px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
+  color: var(--text);
   cursor: pointer;
-  transition: all 0.2s;
   display: flex;
   align-items: center;
-  gap: 12px;
-  box-shadow: var(--shadow-sm);
-  font-family: var(--font-body);
+  gap: 10px;
+  text-align: left;
+  transition: transform 150ms var(--ease-out), border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 
-.choice-card:hover {
-  border-color: var(--accent);
-  box-shadow: 0 2px 12px rgba(232, 101, 42, 0.1);
+@media (hover: hover) and (pointer: fine) {
+  .choice-card:hover:not(.wrong) {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+}
+
+.choice-card:active:not(.wrong) {
+  transform: scale(0.97);
 }
 
 .choice-letter {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
   background: var(--bg-warm);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--text-secondary);
   flex-shrink: 0;
 }
 
-.choice-card:hover .choice-letter {
-  background: var(--accent-light);
-  color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .choice-card:hover:not(.wrong) .choice-letter {
+    background: var(--bg-white);
+    color: var(--accent);
+  }
 }
 
 .choice-card.wrong {
-  border-color: var(--red);
+  border-color: rgba(220, 38, 38, 0.35);
   background: var(--red-light);
+  color: var(--red);
+  cursor: default;
+  opacity: 0.78;
 }
 
 .choice-card.wrong .choice-letter {
   background: var(--red);
-  color: white;
+  color: #FFFFFF;
 }
 
 .choice-text {
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .history {
   margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 }
 
 .history-title {
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+  color: var(--text-muted);
   margin-bottom: 8px;
 }
 
@@ -144,10 +159,10 @@ const letters = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 12px;
-  border-radius: var(--r-full);
-  font-size: 13px;
-  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .history-chip.wrong {
@@ -160,7 +175,14 @@ const letters = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
   color: var(--green);
 }
 
-.chip-icon {
-  font-size: 12px;
+@media (max-width: 460px) {
+  .choice-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice-card { transition: none; }
+  .choice-card:active { transform: none; }
 }
 </style>

@@ -801,9 +801,10 @@ def 文档模板(标题: str, 正文: str, 样式路径: str, 首页路径: str,
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>{转义(标题)}｜明日方舟干员档案</title>
   <link rel="stylesheet" href="{转义(样式路径)}">
+  <script src="../档案主题.js"></script>
 </head>
 <body class="档案页面">
   <header class="页眉"><a class="返回首页" href="{转义(首页路径)}">返回档案索引</a><span>罗德岛资料终端 / 干员档案</span></header>
@@ -1060,9 +1061,10 @@ def 生成首页(干员条目: list[dict[str, str]], 非干员条目: list[dict[
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>明日方舟干员档案展示版</title>
   <link rel="stylesheet" href="档案样式.css">
+  <script src="档案主题.js"></script>
   <script src="检索索引.js" defer></script>
   <script src="检索功能.js" defer></script>
 </head>

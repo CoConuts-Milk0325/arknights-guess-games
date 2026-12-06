@@ -8,10 +8,10 @@
       <div class="row-info">
         <div class="row-name">
           {{ item.operatorName }}
-          <span v-if="!item.correct" class="row-correct-answer">({{ item.guessed || '未猜' }} → 正确)</span>
+          <span v-if="!item.correct" class="row-correct-answer">（{{ item.guessed || '未猜' }} → 正确）</span>
         </div>
         <div class="row-meta">
-          {{ item.correct ? '✓' : '✗' }}
+          <span :class="item.correct ? 'mark-ok' : 'mark-err'">{{ item.correct ? '✓' : '✗' }}</span>
           · {{ item.clipsUsed }}条语音
           · {{ item.timeUsed }}
           · {{ item.language }}
@@ -34,6 +34,7 @@ defineProps({
   overflow-y: auto;
   border-radius: var(--r-md);
   border: 1px solid var(--border);
+  background: var(--bg-white);
 }
 
 .history-row {
@@ -41,8 +42,7 @@ defineProps({
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  border-bottom: 1px solid var(--border-light);
-  transition: background 0.15s;
+  border-bottom: 1px solid var(--border);
 }
 
 .history-row:last-child {
@@ -50,30 +50,31 @@ defineProps({
 }
 
 .history-row.correct {
-  background: #f0fdf4;
+  background: var(--green-light);
 }
 
 .history-row.wrong {
-  background: #fef2f2;
+  background: var(--red-light);
 }
 
 .row-index {
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--text-muted);
-  width: 20px;
+  width: 22px;
   text-align: center;
   flex-shrink: 0;
 }
 
 .row-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-sm);
   overflow: hidden;
-  background: white;
-  border: 1px solid var(--border-light);
+  background: var(--bg-white);
+  border: 1px solid var(--border);
   flex-shrink: 0;
 }
 
@@ -81,6 +82,7 @@ defineProps({
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
 .row-info {
@@ -90,7 +92,8 @@ defineProps({
 
 .row-name {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .row-correct-answer {
@@ -101,13 +104,25 @@ defineProps({
 
 .row-meta {
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mark-ok {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.mark-err {
+  color: var(--red);
+  font-weight: 700;
 }
 
 .row-score {
   color: var(--accent);
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-weight: 700;
   margin-left: 4px;
 }
 </style>

@@ -52,7 +52,7 @@ function renderMarkdown(source) {
         inFaqSection = heading[2].includes('常见疑问');
         if (inFaqSection) faqSectionId = id;
         sections.push({ id, text: heading[2], children: [] });
-        body.push(`<section class="doc-section" aria-labelledby="${id}"><div class="section-label">SECTION ${String(sectionNumber).padStart(2, '0')}</div><h2 id="${id}">${inline(heading[2])}</h2>`);
+        body.push(`<section class="doc-section" aria-labelledby="${id}"><h2 id="${id}">${inline(heading[2])}</h2>`);
       } else {
         subNumber++;
         const id = `section-${sectionNumber}-${subNumber}`;
@@ -73,7 +73,7 @@ function renderMarkdown(source) {
       }
       index--;
       const [head, ...rest] = rows;
-      body.push('<div class="table-scroll"><table><thead><tr>'
+      body.push('<div class="table-scroll" tabindex="0" role="region" aria-label="规则对照表"><table><thead><tr>'
         + head.map((cell) => `<th scope="col">${inline(cell)}</th>`).join('')
         + '</tr></thead><tbody>'
         + rest.map((row) => `<tr>${row.map((cell) => `<td>${inline(cell)}</td>`).join('')}</tr>`).join('')
@@ -116,51 +116,76 @@ export async function generateRulePage(gameDirectory) {
   const { title, lead, navigation, body, faqItems, faqSectionId } = renderMarkdown(markdown);
   const homepagePath = join(gameDirectory, '首页.html');
   const homepage = await readFile(homepagePath, 'utf8');
-  const faqPattern = /(<div class="faq-grid">)[\s\S]*?(<\/div>\s*<\/aside>)/;
+  const faqPattern = /(<div class="faq-grid">)[\s\S]*?(<\/div>\s*(?:<\/div>\s*)?<\/aside>)/;
   if (!faqItems.length || !faqPattern.test(homepage)) {
     throw new Error('未找到玩家规则中的常见疑问或首页问答容器，无法同步规则页面');
   }
   const faqHtml = faqItems.map(({ question, answer }) =>
-    `        <details><summary>${inline(question)}</summary><p>${inline(answer)}</p></details>`).join('\n');
+    `          <details><summary>${inline(question)}</summary><p>${inline(answer)}</p></details>`).join('\n');
   const updatedHomepage = homepage.replace(faqPattern, (_, opening, closing) =>
-    `${opening}\n${faqHtml}\n      ${closing}`)
+    `${opening}\n${faqHtml}\n        ${closing}`)
     .replace(/href="规则说明\.html#section-\d+"/, `href="规则说明.html#${faqSectionId}"`);
   const displayTitle = title.replace(/^密封档案 · /, '').replace('｜完整玩家规则', '玩家规则');
   const html = `<!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8f6">
-  <title>说明文档 · 密封档案</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6F7F8">
+  <title>规则说明 · 线索猜干员</title>
+  <script>
+    try {
+      var t = localStorage.getItem("ri-terminal-theme");
+      if (t === "dark" || t === "light") {
+        document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="color-scheme"]').content = t;
+        document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#101318" : "#F6F7F8";
+      }
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="/shared/tokens.css">
   <link rel="stylesheet" href="规则说明.css">
+  <script src="/shared/theme.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳转到正文</a>
   <header class="docs-header">
-    <a class="docs-brand" href="首页.html" aria-label="返回猜干员游戏"><span class="brand-symbol" aria-hidden="true">◈</span><span>密封档案<small>RHODES ISLAND / CLUES</small></span></a>
-    <span class="header-type">说明文档 <span aria-hidden="true">/</span> 玩家规则</span>
-    <a class="back-link" href="首页.html">返回游戏 <span aria-hidden="true">↗</span></a>
+    <div class="docs-header-inner">
+      <a class="docs-brand" href="首页.html" aria-label="返回猜干员游戏">
+        <span class="brand-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="M9 12h6M9 16h4"/>
+          </svg>
+        </span>
+        <span>线索猜干员 · 规则说明</span>
+      </a>
+      <div class="header-actions">
+        <a class="back-link" href="首页.html">返回游戏 <span aria-hidden="true">↗</span></a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深色模式"></button>
+      </div>
+    </div>
   </header>
   <div class="docs-layout">
     <aside class="docs-sidebar" aria-label="文档目录">
       <div class="sidebar-inner">
-        <p class="nav-eyebrow">DOCUMENTATION</p>
-        <p class="nav-heading">规则目录</p>
+        <p class="nav-heading">目录</p>
         <nav><ol>${navigation}</ol></nav>
-        <div class="sidebar-foot"><span class="foot-mark" aria-hidden="true">◈</span> 四条线索，锁定一名干员。</div>
       </div>
     </aside>
     <main class="docs-main" id="content">
       <div class="docs-content">
-        <div class="breadcrumb"><a href="首页.html">猜干员</a><span>/</span><span>说明文档</span></div>
-        <div class="hero-label"><span class="hero-line" aria-hidden="true"></span> GAME MANUAL <span class="hero-version">当前资料快照</span></div>
         <h1>${inline(displayTitle)}</h1>
         <p class="lead">${inline(lead)}</p>
-        <div class="at-a-glance" aria-label="快速了解"><strong>先了解这局游戏</strong><div><span>每局 4 条线索</span><span>猜错自动揭示下一条</span><span>四条公开后仍可继续猜</span></div></div>
+        <div class="at-a-glance" aria-label="快速了解">
+          <strong>先了解规则</strong>
+          <div><span>每局 4 条线索</span><span>猜错自动解锁下一条</span><span>四条公开后仍可继续猜</span></div>
+        </div>
         <details class="mobile-navigation"><summary>查看规则目录</summary><nav aria-label="移动端文档目录"><ol>${navigation}</ol></nav></details>
         <article class="rule-article">${body}\n</section></article>
-        <footer class="article-footer"><span>档案阅读完毕</span><a href="首页.html">返回游戏继续猜 <span aria-hidden="true">↗</span></a></footer>
+        <footer class="article-footer"><span>规则阅读完毕</span><a href="首页.html">返回游戏继续猜 <span aria-hidden="true">↗</span></a></footer>
       </div>
     </main>
   </div>

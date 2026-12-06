@@ -1,0 +1,199 @@
+/* ============================================================
+   猜干员 · 全站统一设计 Token 与浏览器表面样式
+   浅色默认 + 深色切换 | 语音天蓝 + 线索/档案珊瑚红
+   ============================================================ */
+
+:root {
+  color-scheme: light dark;
+
+  /* 中性画布与表面（浅色默认） */
+  --bg: #F6F7F8;
+  --surface: #FFFFFF;
+  --muted-bg: #EEF0F3;
+  --muted-bg-hover: #E5E8ED;
+  --glass: rgba(255, 255, 255, 0.88);
+  --fg: #14181F;
+  --fg-2: #4A5363;
+  --fg-3: #5D6778;
+  --line: #E3E6EC;
+  --line-strong: #C9CFD9;
+
+  /* 语音模块语义色（清透天蓝，浅色满足 ≥ 4.5:1 AA 对比度） */
+  --voice: #0369A1;
+  --voice-hover: #075985;
+  --voice-solid: #0369A1;
+  --voice-solid-hover: #075985;
+  --voice-on-solid: #FFFFFF;
+  --voice-soft: rgba(3, 105, 161, 0.09);
+  --voice-line: rgba(3, 105, 161, 0.34);
+
+  /* 线索 & 档案模块语义色（明快珊瑚红，浅色满足 ≥ 4.5:1 AA 对比度） */
+  --clues: #BE2E24;
+  --clues-hover: #9C241C;
+  --clues-solid: #BE2E24;
+  --clues-solid-hover: #9C241C;
+  --clues-on-solid: #FFFFFF;
+  --clues-soft: rgba(190, 46, 36, 0.08);
+  --clues-line: rgba(190, 46, 36, 0.34);
+
+  /* 状态色 */
+  --ok: #15803D;
+  --ok-soft: rgba(21, 128, 61, 0.10);
+  --err: #DC2626;
+  --err-soft: rgba(220, 38, 38, 0.09);
+  --gold: #A16207;
+  --gold-soft: rgba(202, 138, 4, 0.12);
+
+  /* 浮层专用柔和投影（静息卡片只用 1px 清晰边框，不叠阴影） */
+  --pop-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05);
+
+  /* 排版与几何 */
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-full: 9999px;
+
+  /* Emil 物理缓动曲线 */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* 当前页面主色（默认珊瑚红，语音页覆写为 --voice） */
+  --accent: var(--clues);
+  --accent-hover: var(--clues-hover);
+  --accent-solid: var(--clues-solid);
+  --accent-solid-hover: var(--clues-solid-hover);
+  --accent-on-solid: var(--clues-on-solid);
+  --accent-soft: var(--clues-soft);
+  --accent-line: var(--clues-line);
+
+  accent-color: var(--accent);
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101318;
+  --surface: #171B22;
+  --muted-bg: #202631;
+  --muted-bg-hover: #28303E;
+  --glass: rgba(23, 27, 34, 0.88);
+  --fg: #F3F5F8;
+  --fg-2: #9AA4B4;
+  --fg-3: #6C778A;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+
+  --voice: #38BDF8;
+  --voice-hover: #7DD3FC;
+  --voice-solid: #38BDF8;
+  --voice-solid-hover: #7DD3FC;
+  --voice-on-solid: #082F49;
+  --voice-soft: rgba(56, 189, 248, 0.13);
+  --voice-line: rgba(56, 189, 248, 0.38);
+
+  --clues: #F26B5E;
+  --clues-hover: #F88E83;
+  --clues-solid: #C83228;
+  --clues-solid-hover: #DC3D32;
+  --clues-on-solid: #FFFFFF;
+  --clues-soft: rgba(242, 107, 94, 0.13);
+  --clues-line: rgba(242, 107, 94, 0.38);
+
+  --ok: #4ADE80;
+  --ok-soft: rgba(74, 222, 128, 0.13);
+  --err: #F87171;
+  --err-soft: rgba(248, 113, 113, 0.13);
+  --gold: #FBBF24;
+  --gold-soft: rgba(251, 191, 36, 0.14);
+
+  --pop-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* 同步 <meta name="color-scheme"> 与 CSS 级联 */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* 浏览器原生表面主题化 */
+::selection {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+body {
+  caret-color: var(--accent);
+}
+
+a {
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 共享主题切换按钮 */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--fg-2);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 150ms var(--ease-out), border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover {
+    border-color: var(--line-strong);
+    color: var(--fg);
+    background: var(--muted-bg);
+  }
+}
+
+.theme-toggle:active {
+  transform: scale(0.95);
+}
+
+.theme-toggle .icon-sun,
+.theme-toggle .icon-moon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+:root[data-theme="light"] .theme-toggle .icon-sun,
+:root:not([data-theme="dark"]) .theme-toggle .icon-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle {
+    transition: opacity 140ms ease;
+  }
+  .theme-toggle:active {
+    transform: none;
+  }
+}

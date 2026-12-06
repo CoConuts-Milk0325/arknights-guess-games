@@ -631,6 +631,15 @@ window.OPERATOR_SEARCH_INDEX = {
       "ksl"
     ]
   },
+  "初旬": {
+    "aliases": [],
+    "pinyinFull": [
+      "chuxun"
+    ],
+    "pinyinInitials": [
+      "cx"
+    ]
+  },
   "初雪": {
     "aliases": [],
     "pinyinFull": [
@@ -3467,6 +3476,15 @@ window.OPERATOR_SEARCH_INDEX = {
       "mm"
     ]
   },
+  "罗兰": {
+    "aliases": [],
+    "pinyinFull": [
+      "luolan"
+    ],
+    "pinyinInitials": [
+      "ll"
+    ]
+  },
   "罗宾": {
     "aliases": [],
     "pinyinFull": [
@@ -3764,6 +3782,15 @@ window.OPERATOR_SEARCH_INDEX = {
     "pinyinInitials": [
       "mstm",
       "xm"
+    ]
+  },
+  "莫菲丝": {
+    "aliases": [],
+    "pinyinFull": [
+      "mofeisi"
+    ],
+    "pinyinInitials": [
+      "mfs"
     ]
   },
   "莱伊": {

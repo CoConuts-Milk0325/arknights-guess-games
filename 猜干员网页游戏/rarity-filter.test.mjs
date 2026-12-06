@@ -280,7 +280,8 @@ test('historical clues and result survive refresh and changed source data', () =
   assert.equal(reloaded.element('evidence-list').children[0].children[1].textContent, '依据');
   assert.equal(reloaded.element('archive-link').href, 'one.html');
   reloaded.element('history-return-button').dispatch('click');
-  assert.equal(reloaded.element('intro-screen').hidden, false);
+  assert.equal(reloaded.element('game-screen').hidden, false);
+  assert.equal(reloaded.element('intro-screen').hidden, true);
   assert.equal(reloaded.record().plays, 1);
 });
 
@@ -511,4 +512,12 @@ test('invalid or unavailable URL targets fall back to a playable random round', 
   const game = boot(new Map(), data, '?target=甲');
   game.element('start-button').dispatch('click');
   assert.notEqual(game.target().name, '甲');
+});
+
+test('opening the page starts a playable round immediately without an intro step', () => {
+  const game = boot(new Map(), fixture(), '?target=甲');
+  assert.equal(game.element('intro-screen').hidden, true);
+  assert.equal(game.element('game-screen').hidden, false);
+  assert.equal(game.element('clue-list').children.length, 4);
+  assert.equal(game.target().name, '甲');
 });

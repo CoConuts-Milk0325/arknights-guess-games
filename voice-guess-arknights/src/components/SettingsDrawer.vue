@@ -1,47 +1,45 @@
 <template>
   <div>
     <div class="settings-overlay" :class="{ open: modelValue }" @click="$emit('update:modelValue', false)"></div>
-    <div class="settings-drawer" :class="{ open: modelValue }">
-      <div class="settings-handle"></div>
-      <div class="settings-title">游戏设置</div>
+    <div class="settings-drawer" :class="{ open: modelValue }" role="dialog" aria-modal="true" aria-label="游戏设置">
+      <div class="settings-header">
+        <div class="settings-title">设置</div>
+        <button class="close-btn" type="button" aria-label="关闭设置" @click="$emit('update:modelValue', false)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
 
       <div class="setting-group">
-        <div class="setting-label">输入模式</div>
+        <div class="setting-label">作答方式</div>
         <div class="toggle-group">
-          <button class="toggle-option" :class="{ active: inputMode === 'typing' }" @click="$emit('update:inputMode', 'typing')">输入模式</button>
-          <button class="toggle-option" :class="{ active: inputMode === 'choice' }" @click="$emit('update:inputMode', 'choice')">选择模式</button>
+          <button type="button" class="toggle-option" :class="{ active: inputMode === 'choice' }" @click="$emit('update:inputMode', 'choice')">选择模式</button>
+          <button type="button" class="toggle-option" :class="{ active: inputMode === 'typing' }" @click="$emit('update:inputMode', 'typing')">输入模式</button>
         </div>
       </div>
 
       <div class="setting-group">
         <div class="setting-label">语音语言</div>
         <div class="check-group">
-          <div class="check-item" :class="{ checked: languages.includes('中文') }" @click="toggleLang('中文')">
-            <div class="check-box">{{ languages.includes('中文') ? '✓' : '' }}</div>
-            中文配音
-          </div>
-          <div class="check-item" :class="{ checked: languages.includes('日文') }" @click="toggleLang('日文')">
-            <div class="check-box">{{ languages.includes('日文') ? '✓' : '' }}</div>
-            日文配音
-          </div>
+          <button type="button" class="check-item" :class="{ checked: languages.includes('中文') }" @click="toggleLang('中文')">中文配音</button>
+          <button type="button" class="check-item" :class="{ checked: languages.includes('日文') }" @click="toggleLang('日文')">日文配音</button>
         </div>
       </div>
 
       <div class="setting-group">
         <div class="setting-label">干员星级</div>
         <div class="check-group">
-          <div v-for="star in 6" :key="star" class="check-item" :class="{ checked: selectedStars.includes(star) }" @click="toggleStar(star)">
-            <div class="check-box">{{ selectedStars.includes(star) ? '✓' : '' }}</div>
-            {{ '★'.repeat(star) }}
-          </div>
+          <button v-for="star in 6" :key="star" type="button" class="check-item" :class="{ checked: selectedStars.includes(star) }" @click="toggleStar(star)">
+            {{ star }}★
+          </button>
         </div>
       </div>
 
       <div class="setting-group">
-        <div class="setting-label">每题最大猜测次数</div>
         <div class="slider-container">
           <div class="slider-header">
-            <span class="slider-desc">总次数上限</span>
+            <span class="slider-desc">每题最多猜几次</span>
             <span class="slider-value">{{ maxGuesses }}</span>
           </div>
           <input type="range" class="slider" min="3" max="30" :value="maxGuesses" @input="$emit('update:maxGuesses', +$event.target.value)" />
@@ -50,10 +48,9 @@
       </div>
 
       <div class="setting-group">
-        <div class="setting-label">猜几次后播下一条语音</div>
         <div class="slider-container">
           <div class="slider-header">
-            <span class="slider-desc">每条次数</span>
+            <span class="slider-desc">猜错几次换下一条语音</span>
             <span class="slider-value">{{ guessesPerClip }}</span>
           </div>
           <input type="range" class="slider" min="1" max="10" :value="guessesPerClip" @input="$emit('update:guessesPerClip', +$event.target.value)" />
@@ -64,14 +61,13 @@
       <div class="setting-group">
         <div class="setting-label">语音类型</div>
         <div class="check-group">
-          <div v-for="vt in voiceTypes" :key="vt" class="check-item" :class="{ checked: selectedVoiceTypes.includes(vt) }" @click="toggleVoiceType(vt)">
-            <div class="check-box">{{ selectedVoiceTypes.includes(vt) ? '✓' : '' }}</div>
+          <button v-for="vt in voiceTypes" :key="vt" type="button" class="check-item" :class="{ checked: selectedVoiceTypes.includes(vt) }" @click="toggleVoiceType(vt)">
             {{ vt }}
-          </div>
+          </button>
         </div>
       </div>
 
-      <button class="confirm-btn" @click="handleConfirm">确定</button>
+      <button class="confirm-btn" type="button" @click="handleConfirm">确定</button>
     </div>
   </div>
 </template>
@@ -140,7 +136,6 @@ function toggleVoiceType(vt) {
 }
 
 function handleConfirm() {
-  console.log('SettingsDrawer: confirm button clicked')
   emit('confirm')
 }
 </script>
@@ -149,12 +144,12 @@ function handleConfirm() {
 .settings-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.3);
-  backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.36);
+  backdrop-filter: blur(2px);
   z-index: 100;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s;
+  transition: opacity 200ms ease;
 }
 
 .settings-overlay.open {
@@ -164,153 +159,144 @@ function handleConfirm() {
 
 .settings-drawer {
   position: fixed;
+  top: 0;
+  right: 0;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%) translateY(100%);
-  width: 100%;
-  max-width: 440px;
+  width: min(100vw, 392px);
   background: var(--bg-white);
-  border-radius: var(--r-lg) var(--r-lg) 0 0;
-  padding: 24px;
+  border-left: 1px solid var(--border);
+  padding: 20px 22px 28px;
   z-index: 101;
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  box-shadow: 0 -8px 32px rgba(0,0,0,0.12);
-  max-height: 85vh;
+  transform: translateX(100%);
+  transition: transform 300ms var(--ease-drawer);
+  box-shadow: var(--pop-shadow);
   overflow-y: auto;
 }
 
 .settings-drawer.open {
-  transform: translateX(-50%) translateY(0);
+  transform: translateX(0);
 }
 
-.settings-handle {
-  width: 36px;
-  height: 4px;
-  background: var(--border);
-  border-radius: 2px;
-  margin: 0 auto 20px;
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
 }
 
 .settings-title {
-  font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
-  margin-bottom: 24px;
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-white);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out), border-color 150ms ease, color 150ms ease;
+}
+
+.close-btn:active {
+  transform: scale(0.95);
 }
 
 .setting-group {
-  margin-bottom: 24px;
+  margin-bottom: 18px;
 }
 
 .setting-label {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .toggle-group {
   display: flex;
   background: var(--bg-warm);
   border-radius: var(--r-md);
-  padding: 4px;
-  gap: 4px;
+  padding: 3px;
+  gap: 3px;
 }
 
 .toggle-option {
   flex: 1;
-  padding: 10px;
+  padding: 8px 10px;
   border-radius: var(--r-sm);
   border: none;
   background: transparent;
-  font-family: var(--font-body);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s;
-  text-align: center;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .toggle-option.active {
-  background: white;
+  background: var(--bg-white);
   color: var(--text);
-  box-shadow: var(--shadow-sm);
-  font-weight: 600;
 }
 
 .check-group {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .check-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
+  padding: 7px 12px;
   background: var(--bg-warm);
+  border: 1px solid transparent;
   border-radius: var(--r-sm);
   cursor: pointer;
-  transition: all 0.2s;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-secondary);
-  border: 1.5px solid transparent;
-  user-select: none;
+  transition: transform 150ms var(--ease-out), border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 
-.check-item:hover {
-  background: white;
+.check-item:active {
+  transform: scale(0.96);
 }
 
 .check-item.checked {
   background: var(--accent-light);
   color: var(--accent);
-  border-color: var(--accent);
-}
-
-.check-box {
-  width: 18px;
-  height: 18px;
-  border-radius: 5px;
-  border: 2px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  transition: all 0.2s;
-  flex-shrink: 0;
-}
-
-.check-item.checked .check-box {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: white;
+  border-color: var(--accent-line);
 }
 
 .slider-container {
   background: var(--bg-warm);
   border-radius: var(--r-md);
-  padding: 16px;
+  padding: 14px;
 }
 
 .slider-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .slider-desc {
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
 .slider-value {
-  font-family: var(--font-display);
-  font-size: 24px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
   font-weight: 700;
   color: var(--accent);
 }
@@ -318,54 +304,75 @@ function handleConfirm() {
 .slider-labels {
   display: flex;
   justify-content: space-between;
+  font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-muted);
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .slider {
   -webkit-appearance: none;
+  appearance: none;
   width: 100%;
-  height: 6px;
-  background: var(--border);
-  border-radius: 3px;
+  height: 4px;
+  background: var(--border-strong);
+  border-radius: 999px;
   outline: none;
 }
 
 .slider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 24px;
-  height: 24px;
+  appearance: none;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--accent);
+  border: 2px solid var(--bg-white);
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(232, 101, 42, 0.3);
-  border: 3px solid white;
-  transition: transform 0.15s;
-}
-
-.slider::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
 }
 
 .confirm-btn {
   width: 100%;
-  padding: 14px;
+  margin-top: 6px;
+  min-height: 44px;
   background: var(--accent);
-  color: white;
+  color: var(--accent-fg);
   border: none;
   border-radius: var(--r-md);
-  font-family: var(--font-body);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 4px 12px rgba(232, 101, 42, 0.2);
-  margin-top: 8px;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease;
 }
 
-.confirm-btn:hover {
-  background: var(--accent-hover);
-  transform: translateY(-1px);
+.confirm-btn:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 640px) {
+  .settings-drawer {
+    top: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: 85dvh;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    transform: translateY(100%);
+  }
+  .settings-drawer.open {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-overlay,
+  .settings-drawer,
+  .confirm-btn,
+  .check-item,
+  .close-btn {
+    transition: none;
+  }
 }
 </style>
