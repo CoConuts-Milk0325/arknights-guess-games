@@ -832,6 +832,17 @@ class CoreSemanticRepairTests(unittest.TestCase):
                 self.assertNotIn(f"cost:maxpot:exact:{cost - 8}", clues)
                 self.assertIn("不含模组", clues[f"cost:maxpot:exact:{cost}"])
 
+    def test_self_attack_speed_up_covers_nonstandard_phrasings(self):
+        expected = (
+            "特克诺", "衡沙", "麦哲伦",
+            "双月", "小满", "野鬃", "忍冬",
+            "伊内丝", "薇薇安娜", "新约能天使", "黍",
+        )
+        for name in expected:
+            with self.subTest(operator=name):
+                self.assertIn("attack:speed_up", self.clues(name))
+        self.assertNotIn("attack:speed_up", self.clues("万顷"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -94,6 +94,15 @@ test('所有战斗机制与近战常态阻挡和四线索事实索引 100% 逐�
       `${cond.id} 与事实索引 ${factId} 成员不一致`,
     );
   }
+
+  // 校验攻速提升（mech:attack:speed_up）覆盖特克诺等非标准句式干员，且排除仅停止攻击的万顷
+  const aspdCond = data.conditions.find((c) => c.id === 'mech:attack:speed_up');
+  assert.ok(aspdCond, '缺少 mech:attack:speed_up 条件');
+  const aspdNames = new Set(aspdCond.members.map((idx) => data.operators[idx].name));
+  for (const name of ['特克诺', '衡沙', '麦哲伦', '双月', '小满', '野鬃', '忍冬', '伊内丝', '薇薇安娜', '新约能天使', '黍']) {
+    assert.ok(aspdNames.has(name), `mech:attack:speed_up 遗漏了 ${name}`);
+  }
+  assert.ok(!aspdNames.has('万顷'), '万顷二技能停止攻击不应归入自身攻速提升');
 });
 
 test('根目录 operators.json 已补全至 443 人且九格档案标签全部以它为主', async () => {

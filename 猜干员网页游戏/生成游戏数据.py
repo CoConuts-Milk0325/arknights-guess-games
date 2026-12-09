@@ -1140,6 +1140,23 @@ def explicit_skill_fact(skills: list[dict], pattern: str) -> tuple[str, str] | N
     return None
 
 
+def self_attack_speed_up_skill(profile: dict) -> tuple[str, str] | None:
+    """识别有技能能提高自身攻击速度，覆盖自身/本名与召唤物并列、时间副词、衰减及偷取攻速等句式。"""
+    name = re.escape(profile["name"])
+    pattern = re.compile(
+        r"(?:^|[，；:：]|(?:使)?自身|自己的)(?:的)?攻击速度\+(?:[1-9]\d*)"
+        rf"|(?:(?:使)?自身|{name})(?:和|与|及)[^，,；;。\n]{{1,18}}(?:的)?攻击速度\+(?:[1-9]\d*)"
+        r"|(?:持续时间内|之后|部署后)攻击速度\+(?:[1-9]\d*)"
+        r"|攻击速度从\+(?:[1-9]\d*)"
+        r"|偷取.{0,18}[1-9]\d*点攻击速度"
+        r"|技能范围内的我方单位[^；;。\n]{0,20}攻击速度\+(?:[1-9]\d*)"
+    )
+    for skill in profile["skills"]:
+        if pattern.search(skill["text"]):
+            return skill["name"], skill["text"]
+    return None
+
+
 def direct_dp_skill(skills: list[dict]) -> tuple[str, str] | None:
     """识别一次性回费，允许技能结束结算或随机金额；排除周期/攻击累计。"""
     pattern = r"(?:获得|回复)\d+(?:-\d+)?点(?:部署)?费用"
@@ -1982,7 +1999,10 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
         if key == "attack:arts_switch" and (profile["profession"] == "术师"
                 or re.search(r"^(?:普通)?攻击造成(?:群体)?法术伤害", trait)):
             continue
-        found = explicit_skill_fact(profile["skills"], pattern)
+        if key == "attack:speed_up":
+            found = self_attack_speed_up_skill(profile)
+        else:
+            found = explicit_skill_fact(profile["skills"], pattern)
         if key == "heal:all_allies" and found and not all_allies_life_heal(found[1]):
             found = next(((skill["name"], skill["text"]) for skill in profile["skills"]
                           if re.search(pattern, skill["text"]) and all_allies_life_heal(skill["text"])), None)
