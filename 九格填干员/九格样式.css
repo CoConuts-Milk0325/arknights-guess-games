@@ -610,6 +610,7 @@ a {
   left: 0;
   z-index: 4;
   background: var(--surface);
+  box-shadow: -14px -14px 0 0 var(--surface), -14px 0 0 0 var(--surface), 0 -14px 0 0 var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -645,6 +646,7 @@ a {
   top: 0;
   z-index: 3;
   min-height: 50px;
+  box-shadow: 0 -14px 0 0 var(--surface);
 }
 
 .axis-header.row-header {
@@ -652,10 +654,11 @@ a {
   left: 0;
   z-index: 2;
   min-height: var(--cell-min-h);
+  box-shadow: -14px 0 0 0 var(--surface);
 }
 
 .axis-header.is-axis-hover {
-  background: var(--accent-soft);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
   border-color: var(--accent-line);
   color: var(--accent);
 }
