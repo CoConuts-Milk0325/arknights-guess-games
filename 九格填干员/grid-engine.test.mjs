@@ -57,11 +57,77 @@ test('九格条件池涵盖全部 12 类维度、无脏数据且均附口径说�
     assert.ok(!/未知|未公开/.test(cond.label), `条件 ${cond.id} 不应包含未知/未公开标签`);
   }
 
-  for (const required of ['profession', 'rarity', 'position', 'block', 'race', 'faction', 'birthplace', 'gender', 'infection', 'year', 'obtain']) {
-    assert.ok(groups.has(required), `缺少基础条件类别: ${required}`);
+  for (const required of [
+    'profession', 'rarity', 'position', 'block', 'race', 'faction',
+    'birthplace', 'gender', 'infection', 'year', 'obtain', 'tag',
+    'stat_phys', 'stat_mob', 'stat_end', 'stat_tac', 'stat_skl', 'stat_arts',
+  ]) {
+    assert.ok(groups.has(required), `缺少条件类别: ${required}`);
   }
   const hasMech = [...groups].some((g) => g.startsWith('mech_'));
   assert.ok(hasMech, '缺少精选战斗机制条件');
+});
+
+test('所有战斗机制与近战常态阻挡和四线索事实索引 100% 逐人一致且零灰区', async () => {
+  const data = await loadGridData();
+  const cCtx = { window: {} };
+  vm.runInNewContext(await readFile(join(root, '猜干员网页游戏', '事实索引.js'), 'utf8'), cCtx);
+  const factById = new Map(cCtx.window.GUESS_DATA.facts.map((f) => [f.id, f]));
+
+  const mechAndBlock = data.conditions.filter((c) => c.id.startsWith('mech:') || c.id.startsWith('block:'));
+  assert.ok(mechAndBlock.length >= 24);
+
+  for (const cond of mechAndBlock) {
+    const factId = cond.id.startsWith('mech:')
+      ? cond.id.slice(5)
+      : `block:base:${cond.id.slice(6)}`;
+    const fact = factById.get(factId);
+    assert.ok(fact, `事实索引缺少 ${factId}`);
+
+    const confirmed = new Set(fact.members);
+    const extraPossible = (fact.possibleMembers || []).filter((idx) => !confirmed.has(idx));
+    assert.equal(extraPossible.length, 0, `${factId} 存在灰区干员`);
+    assert.deepEqual(
+      [...cond.members],
+      [...confirmed].sort((a, b) => a - b),
+      `${cond.id} 与事实索引 ${factId} 成员不一致`,
+    );
+  }
+});
+
+test('六维与所有干员档案标签优先采用根目录 operators.json', async () => {
+  const data = await loadGridData();
+  const rootOps = JSON.parse(await readFile(join(root, 'operators.json'), 'utf8'));
+  const rootByName = new Map(rootOps.map((o) => [o['干员'].normalize('NFKC'), o]));
+
+  // 校验迷迭香的双评级：物理强度为 普通/■■
+  const rosmontisIdx = data.operators.findIndex((o) => o.name === '迷迭香');
+  assert.ok(rosmontisIdx >= 0);
+  const physNormal = data.conditions.find((c) => c.id === 'stat_phys:普通');
+  const physRedacted = data.conditions.find((c) => c.id === 'stat_phys:■■');
+  assert.ok(physNormal.members.includes(rosmontisIdx), '迷迭香应归入物理强度:普通');
+  assert.ok(physRedacted.members.includes(rosmontisIdx), '迷迭香应归入物理强度:■■');
+
+  // 校验根目录 国家 + 阵营 树状归属：阿同时归属 炎 与 鲤氏侦探事务所
+  const aakIdx = data.operators.findIndex((o) => o.name === '阿');
+  assert.ok(data.conditions.find((c) => c.id === 'faction:炎').members.includes(aakIdx));
+  assert.ok(data.conditions.find((c) => c.id === 'faction:鲤氏侦探事务所').members.includes(aakIdx));
+
+  // 校验根目录 获得方式：P3R 联动干员结城理归入 联动获取
+  const makotoIdx = data.operators.findIndex((o) => o.name === '结城理');
+  assert.ok(data.conditions.find((c) => c.id === 'obtain:联动获取').members.includes(makotoIdx));
+
+  // 校验官方标签词条存在且准确：红 带有 快速复活
+  const redIdx = data.operators.findIndex((o) => o.name === '红');
+  assert.ok(data.conditions.find((c) => c.id === 'tag:快速复活').members.includes(redIdx));
+
+  // 校验根目录中所有有明确单值物理强度的干员均严格一致
+  for (let i = 0; i < data.operators.length; i++) {
+    const ro = rootByName.get(data.operators[i].name.normalize('NFKC'));
+    if (!ro || !ro['物理强度'] || ro['物理强度'].includes('/') || ro['物理强度'] === '——') continue;
+    const cond = data.conditions.find((c) => c.id === `stat_phys:${ro['物理强度']}`);
+    assert.ok(cond && cond.members.includes(i), `${data.operators[i].name} 物理强度未对齐根目录 operators.json`);
+  }
 });
 
 async function loadGridEngine() {
