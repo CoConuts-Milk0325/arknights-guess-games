@@ -4,10 +4,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateRulePage } from './猜干员网页游戏/生成规则页.mjs';
 import { generateOperatorSearchIndex } from './生成干员搜索索引.mjs';
+import { generateGridData } from './九格填干员/生成九格数据.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const output = join(root, 'dist');
 const game = join(root, '猜干员网页游戏');
+const grid = join(root, '九格填干员');
 const voice = join(root, 'voice-guess-arknights');
 const archive = join(root, '干员档案展示版');
 
@@ -20,10 +22,12 @@ try {
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 execFileSync(npm, ['ci'], { cwd: voice, stdio: 'inherit', shell: process.platform === 'win32' });
 await generateOperatorSearchIndex();
+await generateGridData();
 execFileSync(npm, ['run', 'build', '--', '--base=/voice/'], { cwd: voice, stdio: 'inherit', shell: process.platform === 'win32' });
 
 await rm(output, { recursive: true, force: true });
 await mkdir(join(output, 'clues'), { recursive: true });
+await mkdir(join(output, 'grid'), { recursive: true });
 await mkdir(join(output, 'shared'), { recursive: true });
 await mkdir(join(output, '干员档案展示版'), { recursive: true });
 
@@ -41,6 +45,14 @@ const clueHtml = (await readFile(join(game, '首页.html'), 'utf8'))
 await writeFile(join(output, 'clues', 'index.html'), clueHtml);
 await writeFile(join(output, 'clues', '首页.html'), clueHtml);
 
+for (const name of ['九格样式.css', '九格引擎.js', '九格交互.js', '九格数据.js', '干员搜索索引.js']) {
+  await cp(join(grid, name), join(output, 'grid', name));
+}
+const gridHtml = (await readFile(join(grid, '首页.html'), 'utf8'))
+  .replace('<head>', '<head>\n  <base href="/grid/">');
+await writeFile(join(output, 'grid', 'index.html'), gridHtml);
+await writeFile(join(output, 'grid', '首页.html'), gridHtml);
+
 await cp(join(voice, 'dist'), join(output, 'voice'), { recursive: true });
 const voiceIndex = join(output, 'voice', 'index.html');
 await writeFile(voiceIndex, (await readFile(voiceIndex, 'utf8'))
@@ -55,4 +67,4 @@ for (const name of ['干员档案', '非干员档案']) {
 }
 
 await writeFile(join(output, '首页.html'), '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/clues/"><title>正在前往猜干员</title></head><body><a href="/clues/">前往猜干员</a></body></html>');
-console.log('双游戏站点已生成至 dist/');
+console.log('三玩法站点已生成至 dist/');

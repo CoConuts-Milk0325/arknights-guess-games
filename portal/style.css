@@ -47,7 +47,7 @@ img {
 }
 
 .topbar-inner {
-  max-width: 1020px;
+  max-width: 1140px;
   margin: 0 auto;
   padding: 0 clamp(16px, 4vw, 32px);
   height: 64px;
@@ -95,7 +95,7 @@ img {
 .main {
   flex: 1;
   width: 100%;
-  max-width: 1020px;
+  max-width: 1140px;
   margin: 0 auto;
   padding: clamp(36px, 7vh, 72px) clamp(16px, 4vw, 32px) clamp(48px, 8vh, 80px);
   display: flex;
@@ -122,11 +122,11 @@ img {
   color: var(--fg-2);
 }
 
-/* ---------- 双玩法卡片 ---------- */
+/* ---------- 三玩法卡片 ---------- */
 
 .games {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -205,6 +205,10 @@ img {
   color: var(--clues);
 }
 
+.game-grid .card-cta {
+  color: var(--grid);
+}
+
 .cta-arrow {
   transition: transform 180ms var(--ease-out);
 }
@@ -220,6 +224,9 @@ img {
   }
   .game-clues:hover {
     border-color: var(--clues);
+  }
+  .game-grid:hover {
+    border-color: var(--grid);
   }
   .game-card:hover .card-media img {
     transform: scale(1.04);
@@ -237,6 +244,10 @@ img {
   outline-color: var(--clues);
 }
 
+.game-grid:focus-visible {
+  outline-color: var(--grid);
+}
+
 /* ---------- 底栏 ---------- */
 
 .bottombar {
@@ -245,7 +256,7 @@ img {
 }
 
 .bottombar-inner {
-  max-width: 1020px;
+  max-width: 1140px;
   margin: 0 auto;
   padding: 18px clamp(16px, 4vw, 32px);
   display: flex;
@@ -279,7 +290,13 @@ img {
 
 /* ---------- 响应式 ---------- */
 
-@media (max-width: 720px) {
+@media (max-width: 960px) {
+  .games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
   .games {
     grid-template-columns: 1fr;
     gap: 16px;
