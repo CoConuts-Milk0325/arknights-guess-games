@@ -60,10 +60,11 @@ test('九格条件池涵盖全部 12 类维度、无脏数据且均附口径说�
   for (const required of [
     'profession', 'rarity', 'position', 'block', 'race', 'faction',
     'birthplace', 'gender', 'infection', 'year', 'obtain', 'tag',
-    'stat_phys', 'stat_mob', 'stat_end', 'stat_tac', 'stat_skl', 'stat_arts',
   ]) {
     assert.ok(groups.has(required), `缺少条件类别: ${required}`);
   }
+  const statGroups = [...groups].filter((g) => g.startsWith('stat_'));
+  assert.equal(statGroups.length, 0, '九格条件池不应包含六维体检评价');
   const hasMech = [...groups].some((g) => g.startsWith('mech_'));
   assert.ok(hasMech, '缺少精选战斗机制条件');
 });
@@ -95,18 +96,21 @@ test('所有战斗机制与近战常态阻挡和四线索事实索引 100% 逐�
   }
 });
 
-test('六维与所有干员档案标签优先采用根目录 operators.json', async () => {
+test('根目录 operators.json 已补全至 443 人且九格档案标签全部以它为主', async () => {
   const data = await loadGridData();
   const rootOps = JSON.parse(await readFile(join(root, 'operators.json'), 'utf8'));
-  const rootByName = new Map(rootOps.map((o) => [o['干员'].normalize('NFKC'), o]));
+  assert.equal(rootOps.length, 443);
 
-  // 校验迷迭香的双评级：物理强度为 普通/■■
-  const rosmontisIdx = data.operators.findIndex((o) => o.name === '迷迭香');
-  assert.ok(rosmontisIdx >= 0);
-  const physNormal = data.conditions.find((c) => c.id === 'stat_phys:普通');
-  const physRedacted = data.conditions.find((c) => c.id === 'stat_phys:■■');
-  assert.ok(physNormal.members.includes(rosmontisIdx), '迷迭香应归入物理强度:普通');
-  assert.ok(physRedacted.members.includes(rosmontisIdx), '迷迭香应归入物理强度:■■');
+  const rootByName = new Map(rootOps.map((o) => [o['干员'].normalize('NFKC'), o]));
+  for (const name of ['莫菲丝', '初旬', '罗兰']) {
+    const ro = rootByName.get(name);
+    assert.ok(ro, `根目录 operators.json 缺少 ${name}`);
+    assert.equal(ro['阵营'], '维多利亚');
+  }
+  for (const name of ['虎狼丸', '岳羽由加莉', '埃癸斯', '结城理']) {
+    const ro = rootByName.get(name);
+    assert.ok(ro && ro['物理强度'] && ro['源石技艺适应性'], `${name} 缺失的六维字段未补全`);
+  }
 
   // 校验根目录 国家 + 阵营 树状归属：阿同时归属 炎 与 鲤氏侦探事务所
   const aakIdx = data.operators.findIndex((o) => o.name === '阿');
@@ -120,14 +124,6 @@ test('六维与所有干员档案标签优先采用根目录 operators.json', as
   // 校验官方标签词条存在且准确：红 带有 快速复活
   const redIdx = data.operators.findIndex((o) => o.name === '红');
   assert.ok(data.conditions.find((c) => c.id === 'tag:快速复活').members.includes(redIdx));
-
-  // 校验根目录中所有有明确单值物理强度的干员均严格一致
-  for (let i = 0; i < data.operators.length; i++) {
-    const ro = rootByName.get(data.operators[i].name.normalize('NFKC'));
-    if (!ro || !ro['物理强度'] || ro['物理强度'].includes('/') || ro['物理强度'] === '——') continue;
-    const cond = data.conditions.find((c) => c.id === `stat_phys:${ro['物理强度']}`);
-    assert.ok(cond && cond.members.includes(i), `${data.operators[i].name} 物理强度未对齐根目录 operators.json`);
-  }
 });
 
 async function loadGridEngine() {

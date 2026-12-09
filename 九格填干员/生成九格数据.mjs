@@ -33,15 +33,6 @@ const CURATED_MECHANICS = [
   { factId: 'survival:conceal', shortLabel: '迷彩/隐匿', label: '机制：迷彩/隐匿', group: 'mech_survival' },
 ];
 
-const SIX_DIMS = [
-  { field: '物理强度', group: 'stat_phys', prefix: '物理强度' },
-  { field: '战场机动', group: 'stat_mob', prefix: '战场机动' },
-  { field: '生理耐受', group: 'stat_end', prefix: '生理耐受' },
-  { field: '战术规划', group: 'stat_tac', prefix: '战术规划' },
-  { field: '战斗技巧', group: 'stat_skl', prefix: '战斗技巧' },
-  { field: '源石技艺适应性', group: 'stat_arts', prefix: '源石技艺' },
-];
-
 const INVALID_VALUES = new Set(['', '未知', '未公开', '未录入', '不明', '无', '——', '-', 'null', 'undefined']);
 
 const normalizeName = (s) => String(s || '').normalize('NFKC').trim();
@@ -51,23 +42,8 @@ function isValidValue(val) {
   return !INVALID_VALUES.has(String(val).trim());
 }
 
-// 统一优先读取根目录 operators.json；仅当该干员缺失或字段为空/未录入时回退 voice operators.json
-function pickField(rootOp, voiceOp, field) {
-  if (rootOp && isValidValue(rootOp[field])) {
-    return String(rootOp[field]).trim();
-  }
-  if (voiceOp && isValidValue(voiceOp[field])) {
-    return String(voiceOp[field]).trim();
-  }
-  return '';
-}
-
-function parseSixDimValues(raw) {
-  if (raw === null || raw === undefined) return [];
-  return String(raw)
-    .split('/')
-    .map((s) => s.trim())
-    .filter((s) => !INVALID_VALUES.has(s));
+function readField(rootOp, field) {
+  return rootOp && isValidValue(rootOp[field]) ? String(rootOp[field]).trim() : '';
 }
 
 function parseObtainTags(raw) {
@@ -96,18 +72,8 @@ function assertZeroAmbiguity(fact) {
 }
 
 export async function generateGridData() {
-  const voiceOps = JSON.parse(
-    await readFile(join(root, 'voice-guess-arknights', 'public', 'data', 'operators.json'), 'utf8'),
-  );
-  const voiceByName = new Map(voiceOps.map((op) => [normalizeName(op['干员']), op]));
-
-  let rootByName = new Map();
-  try {
-    const rootOps = JSON.parse(await readFile(join(root, 'operators.json'), 'utf8'));
-    rootByName = new Map(rootOps.map((op) => [normalizeName(op['干员']), op]));
-  } catch (err) {
-    throw new Error(`无法读取根目录 operators.json（干员档案与六维主数据源）：${err.message}`);
-  }
+  const rootOps = JSON.parse(await readFile(join(root, 'operators.json'), 'utf8'));
+  const rootByName = new Map(rootOps.map((op) => [normalizeName(op['干员']), op]));
 
   const ctx = { window: {} };
   vm.runInNewContext(await readFile(join(root, '猜干员网页游戏', '事实索引.js'), 'utf8'), ctx);
@@ -116,25 +82,24 @@ export async function generateGridData() {
     throw new Error('无法读取 猜干员网页游戏/事实索引.js 中的 GUESS_DATA');
   }
 
-  if (guessData.operators.length !== voiceOps.length) {
+  if (guessData.operators.length !== rootOps.length) {
     throw new Error(
-      `数据源干员数量不一致：事实索引 ${guessData.operators.length} vs operators.json ${voiceOps.length}`,
+      `数据源干员数量不一致：事实索引 ${guessData.operators.length} vs 根目录 operators.json ${rootOps.length}`,
     );
   }
 
   const operators = guessData.operators.map((cluesOp) => {
     const key = normalizeName(cluesOp.name);
-    const rootOp = rootByName.get(key) || null;
-    const voiceOp = voiceByName.get(key);
-    if (!voiceOp) {
-      throw new Error(`干员 ${cluesOp.name} 存在于事实索引但缺失于 voice operators.json`);
+    const rootOp = rootByName.get(key);
+    if (!rootOp) {
+      throw new Error(`干员 ${cluesOp.name} 存在于事实索引但缺失于根目录 operators.json`);
     }
     return {
       id: cluesOp.id,
       name: cluesOp.name,
       rarity: Number(cluesOp.rarity),
-      profession: pickField(rootOp, voiceOp, '职业') || cluesOp.profession,
-      subProfession: pickField(rootOp, voiceOp, '子职业'),
+      profession: readField(rootOp, '职业') || cluesOp.profession,
+      subProfession: readField(rootOp, '子职业'),
       archive: cluesOp.archive,
     };
   });
@@ -143,10 +108,8 @@ export async function generateGridData() {
   const addGroupConditions = (group, extractFn, buildMetaFn) => {
     const map = new Map();
     operators.forEach((op, idx) => {
-      const key = normalizeName(op.name);
-      const rootOp = rootByName.get(key) || null;
-      const voiceOp = voiceByName.get(key);
-      const values = extractFn(rootOp, voiceOp, op);
+      const rootOp = rootByName.get(normalizeName(op.name));
+      const values = extractFn(rootOp, op);
       for (const val of new Set(values)) {
         const clean = String(val || '').trim();
         if (INVALID_VALUES.has(clean)) continue;
@@ -170,10 +133,10 @@ export async function generateGridData() {
     }
   };
 
-  // 1. 职业（优先根目录 operators.json）
+  // 1. 职业
   addGroupConditions(
     'profession',
-    (rootOp, voiceOp) => [pickField(rootOp, voiceOp, '职业')],
+    (rootOp) => [readField(rootOp, '职业')],
     (val) => ({
       label: `职业：${val}`,
       shortLabel: val,
@@ -184,7 +147,7 @@ export async function generateGridData() {
   // 2. 星级（单星筛选时引擎会自动剔除全集/空集条件）
   addGroupConditions(
     'rarity',
-    (_rootOp, _voiceOp, op) => [`${op.rarity}★`],
+    (_rootOp, op) => [`${op.rarity}★`],
     (val) => ({
       label: `星级：${val}`,
       shortLabel: val,
@@ -192,10 +155,10 @@ export async function generateGridData() {
     }),
   );
 
-  // 3. 部署位（优先根目录 operators.json）
+  // 3. 部署位
   addGroupConditions(
     'position',
-    (rootOp, voiceOp) => [pickField(rootOp, voiceOp, '位置')],
+    (rootOp) => [readField(rootOp, '位置')],
     (val) => ({
       label: val,
       shortLabel: val,
@@ -212,11 +175,9 @@ export async function generateGridData() {
     const members = [...new Set(fact.members)].sort((a, bIdx) => a - bIdx);
     const branchByProf = new Map();
     for (const idx of members) {
-      const key = normalizeName(operators[idx].name);
-      const rootOp = rootByName.get(key) || null;
-      const voiceOp = voiceByName.get(key);
-      const prof = pickField(rootOp, voiceOp, '职业');
-      const sub = pickField(rootOp, voiceOp, '子职业');
+      const rootOp = rootByName.get(normalizeName(operators[idx].name));
+      const prof = readField(rootOp, '职业');
+      const sub = readField(rootOp, '子职业');
       if (!branchByProf.has(prof)) branchByProf.set(prof, new Set());
       if (sub) branchByProf.get(prof).add(sub);
     }
@@ -234,31 +195,26 @@ export async function generateGridData() {
     });
   }
 
-  // 5. 种族（优先根目录 operators.json）
+  // 5. 种族
   addGroupConditions(
     'race',
-    (rootOp, voiceOp) => [pickField(rootOp, voiceOp, '种族')],
+    (rootOp) => [readField(rootOp, '种族')],
     (val) => ({
       label: `种族：${val}`,
       shortLabel: val,
-      note: `以根目录 operators.json 干员档案记载的种族「${val}」为准（已排除未知/未公开条目）。`,
+      note: `以干员档案记载的种族「${val}」为准（已排除未知/未公开条目）。`,
     }),
   );
 
-  // 6. 档案势力/阵营（优先根目录 operators.json 的 国家 + 阵营/标志，子势力同时计入其所属主势力）
+  // 6. 档案势力/阵营（来自根目录 operators.json 的 国家 + 阵营/标志）
   addGroupConditions(
     'faction',
-    (rootOp, voiceOp) => {
+    (rootOp) => {
       const vals = [];
-      if (rootOp) {
-        if (isValidValue(rootOp['阵营'])) vals.push(String(rootOp['阵营']).trim());
-        else if (isValidValue(rootOp['标志'])) vals.push(String(rootOp['标志']).trim());
-        if (isValidValue(rootOp['国家'])) vals.push(String(rootOp['国家']).trim());
-      }
-      if (!vals.length && voiceOp) {
-        if (isValidValue(voiceOp['标志'])) vals.push(String(voiceOp['标志']).trim());
-        if (isValidValue(voiceOp['国家'])) vals.push(String(voiceOp['国家']).trim());
-      }
+      const camp = readField(rootOp, '阵营') || readField(rootOp, '标志');
+      const country = readField(rootOp, '国家');
+      if (camp) vals.push(camp);
+      if (country) vals.push(country);
       return vals;
     },
     (val) => ({
@@ -268,10 +224,10 @@ export async function generateGridData() {
     }),
   );
 
-  // 7. 出身地（优先根目录 operators.json）
+  // 7. 出身地
   addGroupConditions(
     'birthplace',
-    (rootOp, voiceOp) => [pickField(rootOp, voiceOp, '出身地')],
+    (rootOp) => [readField(rootOp, '出身地')],
     (val) => ({
       label: `出身地：${val}`,
       shortLabel: `出身:${val}`,
@@ -279,11 +235,11 @@ export async function generateGridData() {
     }),
   );
 
-  // 8. 性别（仅纳入明确男女，优先根目录 operators.json）
+  // 8. 性别
   addGroupConditions(
     'gender',
-    (rootOp, voiceOp) => {
-      const g = pickField(rootOp, voiceOp, '性别');
+    (rootOp) => {
+      const g = readField(rootOp, '性别');
       return g === '男' || g === '女' ? [g] : [];
     },
     (val) => ({
@@ -293,11 +249,11 @@ export async function generateGridData() {
     }),
   );
 
-  // 9. 感染状态（优先根目录 operators.json，仅保留标准 感染者/非感染者）
+  // 9. 感染状态（保留，不纳入六维体检评定）
   addGroupConditions(
     'infection',
-    (rootOp, voiceOp) => {
-      const inf = pickField(rootOp, voiceOp, '感染状态');
+    (rootOp) => {
+      const inf = readField(rootOp, '感染状态');
       return inf === '感染者' || inf === '非感染者' ? [inf] : [];
     },
     (val) => ({
@@ -307,11 +263,11 @@ export async function generateGridData() {
     }),
   );
 
-  // 10. 实装年份（优先根目录 operators.json）
+  // 10. 实装年份
   addGroupConditions(
     'year',
-    (rootOp, voiceOp) => {
-      const y = parseReleaseYear(pickField(rootOp, voiceOp, '上线时间'));
+    (rootOp) => {
+      const y = parseReleaseYear(readField(rootOp, '上线时间'));
       return y ? [`${y}年`] : [];
     },
     (val) => ({
@@ -321,7 +277,7 @@ export async function generateGridData() {
     }),
   );
 
-  // 11. 获取途径（优先根目录 operators.json，准确识别 P3R 等联动获取）
+  // 11. 获取途径
   const obtainNotes = {
     标准寻访: '曾进入或常驻标准寻访卡池的干员（一名干员可能同时满足多种获取途径）。',
     中坚寻访: '已归入中坚寻访池的干员（一名干员可能同时满足多种获取途径）。',
@@ -332,7 +288,7 @@ export async function generateGridData() {
   };
   addGroupConditions(
     'obtain',
-    (rootOp, voiceOp) => parseObtainTags(pickField(rootOp, voiceOp, '获得方式')),
+    (rootOp) => parseObtainTags(readField(rootOp, '获得方式')),
     (val) => ({
       label: `获取：${val}`,
       shortLabel: val,
@@ -340,11 +296,11 @@ export async function generateGridData() {
     }),
   );
 
-  // 12. 官方干员面板标签（优先根目录 operators.json 的 标签 字段）
+  // 12. 官方干员面板标签
   addGroupConditions(
     'tag',
-    (rootOp, voiceOp) => {
-      const raw = pickField(rootOp, voiceOp, '标签');
+    (rootOp) => {
+      const raw = readField(rootOp, '标签');
       return raw ? raw.split(/\s+/).filter(Boolean) : [];
     },
     (val) => ({
@@ -354,24 +310,7 @@ export async function generateGridData() {
     }),
   );
 
-  // 13. 干员六维能力评价（优先采用根目录最新 operators.json）
-  for (const dim of SIX_DIMS) {
-    addGroupConditions(
-      dim.group,
-      (rootOp, voiceOp) => {
-        const rootVals = rootOp ? parseSixDimValues(rootOp[dim.field]) : [];
-        if (rootVals.length > 0) return rootVals;
-        return parseSixDimValues(voiceOp[dim.field]);
-      },
-      (val) => ({
-        label: `${dim.prefix}：${val}`,
-        shortLabel: `${dim.prefix}:${val}`,
-        note: `以干员档案综合能力评价中的「${dim.field}」为「${val}」为准（双评级干员如迷迭香同时计入两项有效评级，不含“——”或缺失项）。`,
-      }),
-    );
-  }
-
-  // 14. 精选零灰区战斗机制（100% 复用 事实索引.js 精校数据，且强制校验零灰区）
+  // 13. 精选零灰区战斗机制（100% 复用 事实索引.js 精校数据，且强制校验零灰区）
   for (const mech of CURATED_MECHANICS) {
     const fact = factById.get(mech.factId);
     if (!fact) {
