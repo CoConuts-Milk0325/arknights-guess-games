@@ -368,11 +368,11 @@ SKILL_TEXT_FACTS = (
      r"法术(?:和物理|与物理|及物理)?闪避|物理(?:和|与|及)法术闪避"),
     ("survival:conceal", "生存", "conceal", "有技能可以提供迷彩或隐匿效果",
      r"(?:获得|进入|赋予|施加)(?:.{0,10})(?:迷彩|隐匿)"),
-    ("survival:resist_status", "生存", "status_resist", "有技能赋予抵抗效果",
+    ("survival:resist_status", "生存", "status_resist", "有技能可提供【抵抗】状态（缩短异常状态时间）",
      r"(?:获得|具有|施加|赋予).{0,8}抵抗(?:效果|状态|，|；|$)"),
     ("survival:undying", "生存", "survival_last_stand", "有技能使自身生命值暂时不会降至零",
      r"(?:自身|干员的)生命值(?:始终)?不会低于1|不会被击倒"),
-    ("survival:invincible", "生存", "survival_last_stand", "有技能可以获得无敌状态",
+    ("survival:invincible", "生存", "survival_last_stand", "有技能可使自身进入无敌或不受到伤害的状态",
      r"(?:自身|自己).{0,20}无敌|(?:获得|进入)无敌(?:状态|效果)|(?:无法行动且)?不受到伤害"),
     ("survival:status_immunity", "生存", "status_resist", "有技能可以免疫异常状态",
      r"(?:自身)?免疫.{0,15}(?:异常状态|控制状态|控制效果|晕眩|寒冷|冻结|沉睡|停顿|束缚)"),
@@ -397,6 +397,8 @@ SKILL_TEXT_FACTS = (
      r"返还.{0,18}部署费用"),
     ("skill:deploy_cost_down", "技能", "skill_dp", "有技能可以降低部署费用",
      r"(?:部署)?费用(?:降低|减少|-\d+)"),
+    ("skill:charge_extra", "技能", "skill_charge_extra", "有技能具备蓄力额外效果",
+     r"蓄力(?:额外效果)?[:：]"),
     ("debuff:hit_rate", "削弱", "debuff_hit_rate", "有技能可以降低敌人的命中率",
      r"(?:敌人|敌方|目标).{0,30}(?:物理与法术)?命中率(?:-|降低|减少)"),
 )
@@ -1569,10 +1571,10 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
 
     trait = profile["trait"]
     if profile["branch"] in NORMAL_AIR_BRANCHES:
-        add("air:normal_attack", "目标", "air", "普通攻击可以对空",
+        add("air:normal_attack", "目标", "air", "普通攻击可主动对空",
             f"PRTS 分支特性信息：{BRANCH_NAMES[profile['branch']]}攻击时可对空")
     if re.search(r"优先攻击空中单位|优先攻击飞行单位", trait):
-        add("air:normal_attack", "目标", "air", "普通攻击可以对空", f"特性：{compact(trait)}")
+        add("air:normal_attack", "目标", "air", "普通攻击可主动对空", f"特性：{compact(trait)}")
         add("target:normal_air_priority", "目标", "normal_target_priority",
             "职业特性使普攻优先攻击空中单位", f"特性：{compact(trait)}")
     # PRTS 分支信息：炮手、扩散术师的普通攻击是以命中位置为中心的范围溅射。
@@ -1583,28 +1585,28 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
             "普通攻击命中时会在目标位置造成法术溅射伤害",
             f"扩散术师分支；特性：{compact(trait)}；PRTS 分支信息：攻击为范围伤害")
     if profile["branch"] == "aoesniper" and trait == "攻击造成群体物理伤害":
-        add("air:normal_attack", "目标", "air", "普通攻击可以对空",
+        add("air:normal_attack", "目标", "air", "普通攻击可主动对空",
             f"炮手分支；特性：{compact(trait)}；PRTS 分支信息：普通攻击可对空")
         add("attack:normal_splash_physical_air", "攻击", "normal_attack_form",
             "普通攻击可对空，命中时会在目标位置造成物理溅射伤害",
             f"炮手分支；特性：{compact(trait)}；PRTS 分支信息：可对空，攻击为范围伤害")
     if re.search(r"(?:治疗|恢复).{0,20}(?:友方单位间跳跃|友方目标间跳跃)|(?:会在|在)\d+个友方单位间跳跃", trait):
-        add("heal:chain_trait", "恢复", "heal_form", "普通治疗会在多个友方目标间跳跃",
+        add("heal:chain_trait", "恢复", "heal_form", "职业特性使普通治疗会在多个友方目标间跳跃",
             f"特性：{compact(trait)}")
     if re.search(r"可以进行远程攻击.{0,20}攻击力降低", trait):
         add("attack:melee_ranged_trait", "攻击", "normal_attack_form",
             "身处近战位但特性允许进行有伤害衰减的远程攻击", f"特性：{compact(trait)}")
     if "击杀敌人后获得1点部署费用" in trait:
-        add("deploy:kill_dp", "部署", "dp_source", "击杀敌人后可以获得部署费用",
+        add("deploy:kill_dp", "部署", "dp_source", "职业特性使击杀敌人后可获得部署费用",
             f"特性：{compact(trait)}")
     if "撤退时返还初始部署费用" in trait:
-        add("deploy:retreat_refund", "部署", "dp_refund", "撤退时返还初始部署费用",
+        add("deploy:retreat_refund", "部署", "dp_refund", "职业特性使撤退时返还初始部署费用",
             f"特性：{compact(trait)}")
     if re.match(r"^(?:通常时|通常)?不(?:进行普通)?攻击", trait):
         add("attack:normal_none", "攻击", "normal_attack_form", "通常不进行普通攻击",
             f"特性：{compact(trait)}")
     if "不受部署数量限制" in trait:
-        add("deploy:no_slot", "部署", "deployment_rule", "部署时不受部署数量限制",
+        add("deploy:no_slot", "部署", "deployment_rule", "特性使自身部署时不受部署数量限制",
             f"特性：{compact(trait)}")
     if "再部署时间极长" in trait:
         add("deploy:very_long_redeploy", "部署", "redeploy_rule", "特性包含再部署时间极长",
@@ -1613,7 +1615,7 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
     if base_block:
         block_number = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6}.get(base_block.group(1))
         block_number = block_number or int(base_block.group(1))
-        add(f"block:base:{block_number}", "阻挡", "base_block", f"部署于近战位，且不开技能时通常阻挡{block_number}名敌人",
+        add(f"block:base:{block_number}", "阻挡", "base_block", f"部署于近战位，且不开技能时通常阻挡{block_number}名敌人（不含模组与天赋加成）",
             f"特性：{compact(trait)}")
     elif (profile["position"] == "近战位" and profile["branch"] not in {"librator", "skywalker"}
           and isinstance(profile["base_block"], (int, float))
@@ -1622,8 +1624,26 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
         # 高台干员的属性表也可能写阻挡数1，但其部署位置不能阻挡地面敌人；
         # 解放者常态阻挡0，驭空客起飞后阻挡的是飞行敌人，均不能套用普通阻挡线索。
         block_number = int(profile["base_block"])
-        add(f"block:base:{block_number}", "阻挡", "base_block", f"部署于近战位，且不开技能时通常阻挡{block_number}名敌人",
+        add(f"block:base:{block_number}", "阻挡", "base_block", f"部署于近战位，且不开技能时通常阻挡{block_number}名敌人（不含模组与天赋加成）",
             f"干员档案·最高精英阶段属性：基础阻挡数 {block_number}")
+    elif (profile["position"] == "近战位" and profile["branch"] != "skywalker"
+          and (profile["branch"] == "librator"
+               or re.search(r"(?:通常|常态|技能未开启时).{0,20}阻挡数(?:为|变为)0", trait)
+               or (isinstance(profile["base_block"], (int, float)) and profile["base_block"] == 0))):
+        zero_evidence = (f"特性：{compact(trait)}"
+                         if (profile["branch"] == "librator" or "阻挡数为0" in trait)
+                         else "干员档案·最高精英阶段属性：基础阻挡数 0")
+        add("block:base:0", "阻挡", "base_block", "部署于近战位，且不开技能时通常阻挡0名敌人（不含模组与天赋加成）", zero_evidence)
+    anti_stealth = next(((label, phrase) for label, phrase in all_sources
+                         if re.search(r"隐匿(?:效果)?失效|失去隐匿效果", phrase)), None)
+    if anti_stealth:
+        add("target:anti_stealth", "目标", "anti_stealth", "可以使敌人的隐匿效果失效",
+            f"{anti_stealth[0]}：{compact(anti_stealth[1])}")
+    takeoff = next(((label, phrase) for label, phrase in all_sources
+                    if re.search(r"(?:部署后|未开启技能时|立刻|滑翔|并且可以|自身)起飞|升空", phrase)), None)
+    if takeoff:
+        add("deploy:takeoff", "部署", "takeoff", "战斗中可以起飞或升空",
+            f"{takeoff[0]}：{compact(takeoff[1])}")
     trait_zero = re.search(r"技能发动期间阻挡数变为0|技能期间阻挡数变为0", trait)
     skill_zero = explicit_skill_fact(profile["skills"], r"阻挡数变为0")
     if trait_zero or skill_zero:
@@ -1676,6 +1696,23 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
             topic = {"talent:faction_attack_speed": "ally_output",
                      "talent:extra_heal_target": "heal_targets"}.get(key, key)
             add(key, "天赋", topic, sentence, f"天赋「{found[0]}」：{compact(found[1])}")
+    is_theme_pattern = r"在【(?:傀影与猩红孤钻|水月与深蓝之树|探索者的银凇止境|萨卡兹的无终奇语|岁的界园志异)】中"
+    is_found = next(((f"天赋「{name}」", phrase) for name, phrase in profile["talents"]
+                     if re.search(is_theme_pattern, phrase)), None)
+    if not is_found:
+        for mod in profile["modules"]:
+            if mod["id"] == "base" or "特勤证章" in mod["name"] or "特限证章" in mod["name"]:
+                continue
+            mod_texts = [*mod["trait"], *mod["extra"],
+                         *(phrase for _, phrase in mod["talent"].values())]
+            hit = next((phrase for phrase in mod_texts if re.search(is_theme_pattern, phrase)), None)
+            if hit:
+                is_found = (f"常规模组「{mod['name']}」", hit)
+                break
+    if is_found:
+        add("talent:integrated_strategies", "天赋", "integrated_strategies",
+            "拥有集成战略模式专属的天赋或常规模组效果",
+            f"{is_found[0]}：{compact(is_found[1])}")
 
     # 技能触发与技力方式直接来自最高等级的结构化字段，不从描述猜测。
     activation_names = {"MANUAL": "手动触发", "AUTO": "自动触发", "PASSIVE": "被动"}
@@ -1714,31 +1751,32 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
                   and isinstance(s["sp_cost"], (int, float)) and s["sp_cost"] > 0
                   and isinstance(s["initial_sp"], (int, float)) and s["initial_sp"] >= s["sp_cost"]), None)
     if ready:
-        add("skill:ready_on_deploy", "技能", "skill_ready", "有手动技能在部署时就已蓄满技力",
+        add("skill:ready_on_deploy", "技能", "skill_ready", "有手动触发技能在最高等级时部署即蓄满技力（不含天赋加成）",
             f"技能「{ready['name']}」（最高等级）：初始技力 {ready['initial_sp']}；消耗 {ready['sp_cost']}")
     zero_sp = next((s for s in profile["skills"] if s["activation"] != "PASSIVE" and s["initial_sp"] == 0), None)
     if zero_sp:
-        add("skill:zero_initial_sp", "技能", "skill_initial_sp", "有消耗技力的技能初始技力为零",
+        add("skill:zero_initial_sp", "技能", "skill_initial_sp", "有消耗技力的技能在最高等级时初始技力为0",
             f"技能「{zero_sp['name']}」（最高等级）：初始技力 0")
     for seconds in (5, 8, 10, 12, 15, 18, 20, 25, 30, 35, 40, 45, 50, 60):
         found = next((s for s in profile["skills"] if s["duration_type"] != "AMMO"
                       and isinstance(s["duration"], (int, float)) and s["duration"] == seconds), None)
         if found:
             add(f"skill:duration:{seconds}", "数值", "skill_duration_exact",
-                f"有技能在最高等级持续{seconds}秒",
+                f"有技能在最高等级时持续时间为{seconds}秒",
                 f"技能「{found['name']}」（最高等级）：持续时间 {seconds} 秒")
     for cost in (2, 3, 4, 5, 8, 10, 12, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80):
         found = next((s for s in profile["skills"] if s["activation"] != "PASSIVE" and s["sp_cost"] == cost), None)
         if found:
             add(f"skill:sp_cost:{cost}", "数值", "skill_sp_cost_exact",
-                f"有技能在最高等级需要{cost}点技力",
+                f"有技能在最高等级时技力消耗为{cost}点",
                 f"技能「{found['name']}」（最高等级）：技力消耗 {cost}")
 
     for code in sorted(all_damage):
         if code == "physical":
             continue
         label = DAMAGE_NAMES[code]
-        add(f"damage:can:{code}", "伤害", "damage", f"可以造成{label}伤害",
+        damage_text = "可以造成元素伤害（含对敌施加元素损伤）" if code == "elemental" else f"可以造成{label}伤害"
+        add(f"damage:can:{code}", "伤害", "damage", damage_text,
             next((f"{label2}：{compact(phrase)}" for label2, phrase in all_sources
                   if deals_typed_damage(phrase, label)
                   or (code == "elemental" and inflicts_elemental_loss(phrase))), "特性及攻击方式"))
@@ -1881,10 +1919,10 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
         count = capped_damage_targets(skill, profile["branch"])
         if count:
             add(f"attack:skill_targets:{count}", "攻击", "target_count",
-                f"有技能可一次对最多{count}名敌人造成伤害",
+                f"有技能在最高等级时可一次对最多{count}名敌人造成伤害",
                 f"技能「{skill['name']}」（最高等级）：{compact(skill['text'])}")
     if audited.get("normal_air"):
-        add("air:normal_attack", "目标", "air", "普通攻击可以对空", audited["normal_air"])
+        add("air:normal_attack", "目标", "air", "普通攻击可主动对空", audited["normal_air"])
     if (audited.get("no_air") or profile["id"] in NO_AIR_REVIEWED_IDS
             or profile["id"] in NO_AIR_USER_CONFIRMED_IDS
             or (no_air_branch_exceptions is not None
@@ -1894,7 +1932,7 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
             if profile["id"] in NO_AIR_USER_CONFIRMED_IDS else
             f"逐人核对 {BRANCH_NAMES[profile['branch']]} 分支的技能、天赋、模组与召唤物；"
             "无可伤害飞行敌人的能力")
-        add("air:solo_none", "目标", "air", "无对空攻击能力", evidence)
+        add("air:solo_none", "目标", "air", "全部能力均无对空伤害", evidence)
     if has_summons:
         add("summon:has", "召唤", "summon", "战斗能力中包含召唤物",
             "本地档案的召唤物索引非空；其效果按干员自身能力统计")
@@ -2018,7 +2056,7 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
         found = explicit_skill_fact(profile["skills"], rf"(?:可|可以)充能{amount}次")
         if found:
             add(f"mechanic:charge:{amount}", "技能", "skill_charge",
-                f"有技能在最高等级可充能{amount}次",
+                f"有技能在最高等级时可充能{amount}次",
                 f"技能「{found[0]}」（最高等级）：{compact(found[1])}")
     for skill in profile["skills"]:
         ammo_match = re.search(r"(?:攻击装有|技能拥有|装有)(\d+)(?:发|枚)(?:弹药|子弹)", skill["text"])
@@ -2026,7 +2064,7 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
             amount = int(ammo_match.group(1))
             if 1 <= amount <= 120:
                 add(f"skill:ammo:{amount}", "数值", "skill_resource",
-                    f"有技能在最高等级拥有{amount}发（枚）弹药",
+                    f"有技能在最高等级时拥有{amount}发（枚）弹药",
                     f"技能「{skill['name']}」（最高等级）：{compact(skill['text'])}")
     hit_witnesses = {}
     for skill in profile["skills"]:
@@ -2080,7 +2118,7 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
                 f"{found[0]}：{compact(found[1])}")
     for code, stat, sentence in (
         ("attack_speed", "攻击速度", "可以降低敌人的攻击速度"),
-        ("move_speed", "移动速度", "可以降低敌人的移动速度"),
+        ("move_speed", "移动速度", "可以降低敌人的移动速度（数值减速，非停顿）"),
     ):
         pattern = rf"(?:敌人|敌方|敌军|目标|使其|令其).{{0,45}}{stat}(?:-|下降|降低|减少)"
         found = next(((source, phrase) for source, phrase in all_sources if re.search(pattern, phrase)), None)
@@ -2207,7 +2245,7 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
     rarity_count = len(branch_rarities[profile["branch"]])
     if 1 <= rarity_count <= 6:
         add(f"branch:rarities:{rarity_count}", "统计", "branch_rarity",
-            f"所在分支覆盖{rarity_count}个星级", f"当前候选干员中，该分支星级为：{'、'.join(map(str, sorted(branch_rarities[profile['branch']])))}")
+            f"当前题库中所在分支覆盖{rarity_count}个星级", f"当前候选干员中，该分支星级为：{'、'.join(map(str, sorted(branch_rarities[profile['branch']])))}")
     branch_name = BRANCH_NAMES.get(profile["branch"])
     if branch_name:
         add(f"branch:identity:{profile['branch']}", "统计", "branch_identity",
@@ -2217,19 +2255,15 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
     add(f"profession:exact:{profile['profession']}", "统计", "profession_exact",
         f"职业为{profile['profession']}", f"干员档案：职业为{profile['profession']}")
     base_cost = profile["cost_maxpot"]
-    all_costs = [base_cost + m.get("cost_delta", 0) for m in profile["modules"]]
-    if all(10 <= c <= 99 for c in all_costs):
-        add("cost:maxpot:two_digits", "统计", "maxpot_cost", "满潜满练时部署费用为两位数",
-            f"最高精英阶段满潜能面板费用（含常规模组）为 {base_cost}" if len(set(all_costs)) == 1
-            else f"无论是否装备模组，满潜满练部署费用均为两位数（{min(all_costs)}～{max(all_costs)}）")
-    if all(c <= 9 for c in all_costs):
-        add("cost:maxpot:one_digit", "统计", "maxpot_cost", "满潜满练时部署费用为一位数",
-            f"最高精英阶段满潜能面板费用（含常规模组）为 {base_cost}" if len(set(all_costs)) == 1
-            else f"无论是否装备模组，满潜满练部署费用均为一位数（{min(all_costs)}～{max(all_costs)}）")
-    if len(set(all_costs)) == 1:
-        cost = all_costs[0]
-        add(f"cost:maxpot:exact:{cost}", "数值", "maxpot_cost",
-            f"满潜满练时部署费用为{cost}", f"最高精英阶段满潜能面板费用（含常规模组）为 {cost}")
+    if 10 <= base_cost <= 99:
+        add("cost:maxpot:two_digits", "统计", "maxpot_cost", "满潜满练时基础部署费用为两位数（不含模组与天赋减费）",
+            f"最高精英阶段满潜能基础面板费用（不含模组与天赋减费）为 {base_cost}")
+    if base_cost <= 9:
+        add("cost:maxpot:one_digit", "统计", "maxpot_cost", "满潜满练时基础部署费用为一位数（不含模组与天赋减费）",
+            f"最高精英阶段满潜能基础面板费用（不含模组与天赋减费）为 {base_cost}")
+    add(f"cost:maxpot:exact:{base_cost}", "数值", "maxpot_cost",
+        f"满潜满练时基础部署费用为{base_cost}（不含模组与天赋减费）",
+        f"最高精英阶段满潜能基础面板费用（不含模组与天赋减费）为 {base_cost}")
     return output
 
 
@@ -2267,6 +2301,32 @@ def implied_fact_ids(key: str) -> list[str]:
         implied.add("air:normal_attack")
     elif key == "debuff:physical_fragile_effect":
         implied.add("debuff:physical_fragile")
+    elif key == "debuff:fragile":
+        implied.update(("debuff:arts_fragile", "debuff:physical_fragile"))
+    elif key.startswith("damage:loss:"):
+        implied.add("damage:can:elemental")
+        if key == "damage:loss:神经":
+            implied.add("control:can:palsy")
+    elif key == "block:zero_while_skill":
+        implied.add("block:skill_change")
+    elif key in {"heal:chain_trait", "heal:extra_bounce"}:
+        implied.add("heal:direct_other")
+    elif key == "branch:identity:fastshot":
+        implied.add("target:normal_air_priority")
+    elif key == "branch:identity:lord":
+        implied.add("attack:melee_ranged_trait")
+    elif key == "branch:identity:splashcaster":
+        implied.add("attack:normal_splash_arts")
+    elif key == "branch:identity:aoesniper":
+        implied.add("attack:normal_splash_physical_air")
+    elif key == "branch:identity:traper":
+        implied.add("skill:trap")
+    elif key == "branch:identity:wandermedic":
+        implied.add("heal:elemental_loss")
+    elif key == "branch:identity:chainhealer":
+        implied.update(("heal:chain_trait", "heal:extra_bounce"))
+    elif key == "branch:identity:charger":
+        implied.update(("deploy:kill_dp", "deploy:retreat_refund"))
     return sorted(implied)
 
 
@@ -2578,7 +2638,7 @@ def main() -> None:
         missing = "、".join(profile["name"] for index, profile in enumerate(profiles) if index not in fallback)
         raise ValueError(f"有干员无法组成唯一的四线索题目，拒绝发布不完整答案池：{missing}")
     released = {
-        "version": f"{data['资料说明'].get('来源提交') or 'local'}:{hashlib.sha256(raw).hexdigest()[:12]}:semantic-56",
+        "version": f"{data['资料说明'].get('来源提交') or 'local'}:{hashlib.sha256(raw).hexdigest()[:12]}:semantic-57",
         "operators": [{key: item[key] for key in ("id", "name", "profession", "rarity", "archive")} for item in profiles],
         "facts": facts, "byOperator": by_operator, "fallback": fallback,
     }

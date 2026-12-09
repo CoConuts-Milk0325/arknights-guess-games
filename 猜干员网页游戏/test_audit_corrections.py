@@ -775,6 +775,63 @@ class CoreSemanticRepairTests(unittest.TestCase):
         self.assertIn("debuff:defense", roland)
         self.assertIn("skill:refresh", roland)
 
+    def test_conservative_new_clues_and_implies(self):
+        # 1. 近战位常态阻挡0：含伏击客、THRM-EX、解放者，不含巡空者与高台干员
+        for name in ("阿斯卡纶", "水月", "THRM-EX", "玛恩纳", "司霆惊蛰"):
+            self.assertIn("block:base:0", self.clues(name))
+        for name in ("蒂比", "桃金娘", "能天使", "山"):
+            self.assertNotIn("block:base:0", self.clues(name))
+
+        # 2. 反隐（隐匿效果失效）：不含仅自身隐匿及仅自身可攻击隐匿的铅踝
+        for name in ("银灰", "伊内丝", "极境", "凛御银灰", "涤火杰西卡", "真言", "稀音", "双月"):
+            self.assertIn("target:anti_stealth", self.clues(name))
+        for name in ("铅踝", "守林人", "狮蝎", "弑君者", "麦哲伦"):
+            self.assertNotIn("target:anti_stealth", self.clues(name))
+
+        # 3. 蓄力额外效果：排除前摇读条类“蓄力3秒后射出”
+        for name in ("龙舌兰", "卡涅利安", "流明", "灵知", "假日威龙陈", "温米", "斥罪", "薇薇安娜"):
+            self.assertIn("skill:charge_extra", self.clues(name))
+        self.assertNotIn("skill:charge_extra", self.clues("焰狐龙梓兰"))
+
+        # 4. 起飞/升空
+        for name in ("司霆惊蛰", "埃癸斯", "天空盒", "焰狐龙梓兰", "风絮", "凯尔希·思衡托", "蒂比", "予愿安洁莉娜", "云迹"):
+            self.assertIn("deploy:takeoff", self.clues(name))
+        self.assertNotIn("deploy:takeoff", self.clues("艾丽妮"))
+
+        # 5. 集成战略模式专属天赋或常规模组效果（电弧须取常规模组而非特勤证章）
+        for name in ("海沫", "暮落", "凛视", "锡人", "电弧"):
+            self.assertIn("talent:integrated_strategies", self.clues(name))
+        self.assertIn("新起点", self.clues("电弧")["talent:integrated_strategies"])
+        self.assertNotIn("特勤证章", self.clues("电弧")["talent:integrated_strategies"])
+
+        # 6. 新增 implies 互斥关系
+        self.assertIn("damage:can:elemental", game.implied_fact_ids("damage:loss:凋亡"))
+        self.assertIn("control:can:palsy", game.implied_fact_ids("damage:loss:神经"))
+        self.assertIn("debuff:arts_fragile", game.implied_fact_ids("debuff:fragile"))
+        self.assertIn("debuff:physical_fragile", game.implied_fact_ids("debuff:fragile"))
+        self.assertIn("target:normal_air_priority", game.implied_fact_ids("branch:identity:fastshot"))
+        self.assertIn("deploy:kill_dp", game.implied_fact_ids("branch:identity:charger"))
+
+    def test_maxpot_cost_ignores_module_cost_reduction(self):
+        expected = {
+            "假日威龙陈": 30,
+            "格雷伊": 30,
+            "复奏": 31,
+            "天火": 31,
+            "寒檀": 31,
+            "夕": 32,
+            "玛露西尔": 32,
+            "莫斯提马": 32,
+            "谬因": 32,
+        }
+        for name, cost in expected.items():
+            with self.subTest(operator=name):
+                clues = self.clues(name)
+                self.assertIn(f"cost:maxpot:exact:{cost}", clues)
+                self.assertIn("cost:maxpot:two_digits", clues)
+                self.assertNotIn(f"cost:maxpot:exact:{cost - 8}", clues)
+                self.assertIn("不含模组", clues[f"cost:maxpot:exact:{cost}"])
+
 
 if __name__ == "__main__":
     unittest.main()
