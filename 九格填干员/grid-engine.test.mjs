@@ -63,3 +63,151 @@ test('九格条件池涵盖全部 12 类维度、无脏数据且均附口径说�
   const hasMech = [...groups].some((g) => g.startsWith('mech_'));
   assert.ok(hasMech, '缺少精选战斗机制条件');
 });
+
+async function loadGridEngine() {
+  const code = await readFile(join(dir, '九格引擎.js'), 'utf8');
+  const ctx = { window: {}, globalThis: {} };
+  ctx.globalThis = ctx;
+  vm.runInNewContext(code, ctx);
+  return ctx.window.GridEngine || ctx.GridEngine;
+}
+
+function makeSeededRng(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
+test('二分图完备匹配能区分可解与冲突棋盘', async () => {
+  const engine = await loadGridEngine();
+  const okMatch = engine.hasPerfectMatching([[1, 2], [2, 3], [1], [3, 4]]);
+  assert.ok(Array.isArray(okMatch) && okMatch.length === 4);
+  assert.equal(new Set(okMatch).size, 4);
+
+  const conflict = engine.hasPerfectMatching([[1], [1], [2, 3], [3, 4]]);
+  assert.equal(conflict, null);
+});
+
+test('全星级下 2x2 到 8x8 均可稳定生成存在不重复完备解的棋盘', async () => {
+  const data = await loadGridData();
+  const engine = await loadGridEngine();
+  const allRarities = [1, 2, 3, 4, 5, 6];
+  const rng = makeSeededRng(20261209);
+
+  for (let size = 2; size <= 8; size++) {
+    for (let trial = 0; trial < 5; trial++) {
+      const board = engine.generateBoard(data, { rarities: allRarities, size, rng });
+      assert.equal(board.ok, true, `全星级 ${size}x${size} 第 ${trial + 1} 盘生成失败`);
+      assert.equal(board.rows.length, size);
+      assert.equal(board.cols.length, size);
+
+      const headerIds = new Set([...board.rows.map((r) => r.id), ...board.cols.map((c) => c.id)]);
+      assert.equal(headerIds.size, size * 2, '行与列条件不得重复');
+
+      assert.equal(board.solution.length, size * size);
+      assert.equal(new Set(board.solution).size, size * size, '完备解中干员必须互不重复');
+
+      for (let r = 0; r < size; r++) {
+        const rSet = new Set(board.rows[r].members);
+        for (let c = 0; c < size; c++) {
+          const cSet = new Set(board.cols[c].members);
+          const candidates = board.cells[r][c];
+          assert.ok(candidates.length >= 1, `${size}x${size} 格子 (${r},${c}) 不能为空`);
+          for (const opIdx of candidates) {
+            assert.ok(rSet.has(opIdx) && cSet.has(opIdx), '候选干员必须同时满足行列条件');
+          }
+          const assigned = board.solution[r * size + c];
+          assert.ok(candidates.includes(assigned), '完备解分配必须落在该格合法候选中');
+        }
+      }
+    }
+  }
+});
+
+test('纯六星下 2x2 到 8x8 均可稳定生成且不含无效星级条件', async () => {
+  const data = await loadGridData();
+  const engine = await loadGridEngine();
+  const rng = makeSeededRng(666666);
+
+  for (let size = 2; size <= 8; size++) {
+    for (let trial = 0; trial < 5; trial++) {
+      const board = engine.generateBoard(data, { rarities: [6], size, rng });
+      assert.equal(board.ok, true, `纯6星 ${size}x${size} 第 ${trial + 1} 盘生成失败`);
+      for (const h of [...board.rows, ...board.cols]) {
+        assert.notEqual(h.group, 'rarity', '单星筛选不应出现星级条件');
+      }
+      for (const opIdx of board.solution) {
+        assert.equal(data.operators[opIdx].rarity, 6);
+      }
+    }
+  }
+});
+
+test('人数不足的星级池会安全限制最大规格并返回结构化错误', async () => {
+  const data = await loadGridData();
+  const engine = await loadGridEngine();
+  const twoStarPool = engine.getPoolByRarities(data, [2]);
+  assert.equal(twoStarPool.size, 5);
+
+  const maxSize = engine.getMaxFeasibleSize(data, twoStarPool);
+  assert.ok(maxSize <= 2);
+
+  const res = engine.generateBoard(data, { rarities: [2], size: 4, rng: makeSeededRng(1) });
+  assert.equal(res.ok, false);
+  assert.equal(res.error, 'INSUFFICIENT_POOL');
+  assert.equal(res.poolCount, 5);
+});
+
+test('判题逻辑准确识别命中、行列失配、双失配、重复占用与同格覆盖', async () => {
+  const data = await loadGridData();
+  const engine = await loadGridEngine();
+  const board = engine.generateBoard(data, { rarities: [1, 2, 3, 4, 5, 6], size: 3, rng: makeSeededRng(42) });
+  assert.equal(board.ok, true);
+
+  const row0Set = new Set(board.rows[0].members);
+  const col0Set = new Set(board.cols[0].members);
+  const validOp = board.solution[0];
+  const otherCellOp = board.solution[1];
+
+  const okRes = engine.evaluateGuess(board, 0, 0, validOp, new Map());
+  assert.deepEqual({ ...okRes }, { ok: true, reason: 'OK', matchRow: true, matchCol: true });
+
+  // 已被 (0, 1) 占用
+  const placed = new Map([['0,1', validOp]]);
+  const dupRes = engine.evaluateGuess(board, 0, 0, validOp, placed);
+  assert.equal(dupRes.ok, false);
+  assert.equal(dupRes.reason, 'DUPLICATE');
+  assert.deepEqual({ ...dupRes.duplicateCell }, { row: 0, col: 1 });
+
+  // 替换自己所在格允许
+  const selfPlaced = new Map([['0,0', validOp]]);
+  const selfRes = engine.evaluateGuess(board, 0, 0, validOp, selfPlaced);
+  assert.equal(selfRes.ok, true);
+
+  // 构造行不满足但列满足、行满足但列不满足、双不满足
+  let onlyCol = null;
+  let onlyRow = null;
+  let neither = null;
+  for (let i = 0; i < data.operators.length; i++) {
+    const inR = row0Set.has(i);
+    const inC = col0Set.has(i);
+    if (!inR && inC && onlyCol === null) onlyCol = i;
+    if (inR && !inC && onlyRow === null) onlyRow = i;
+    if (!inR && !inC && neither === null) neither = i;
+  }
+  if (onlyCol !== null) {
+    const r = engine.evaluateGuess(board, 0, 0, onlyCol, new Map());
+    assert.deepEqual({ ...r }, { ok: false, reason: 'ROW_MISMATCH', matchRow: false, matchCol: true });
+  }
+  if (onlyRow !== null) {
+    const r = engine.evaluateGuess(board, 0, 0, onlyRow, new Map());
+    assert.deepEqual({ ...r }, { ok: false, reason: 'COL_MISMATCH', matchRow: true, matchCol: false });
+  }
+  if (neither !== null) {
+    const r = engine.evaluateGuess(board, 0, 0, neither, new Map());
+    assert.deepEqual({ ...r }, { ok: false, reason: 'BOTH_MISMATCH', matchRow: false, matchCol: false });
+  }
+  assert.ok(otherCellOp !== validOp);
+});
