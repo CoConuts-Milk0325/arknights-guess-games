@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6F7F8">
+  <meta name="description" content="干员九格：根据行与列条件填入不重复的明日方舟干员，支持 2×2 到 8×8 与星级筛选。">
+  <title>干员九格</title>
+  <script>
+    try {
+      var t = localStorage.getItem("ri-terminal-theme");
+      if (t === "dark" || t === "light") {
+        document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="color-scheme"]').content = t;
+        document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#101318" : "#F6F7F8";
+      }
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="九格样式.css">
+  <script src="/shared/theme.js" defer></script>
+  <script src="九格数据.js" defer></script>
+  <script src="干员搜索索引.js" defer></script>
+  <script src="九格引擎.js" defer></script>
+  <script src="九格交互.js" defer></script>
+</head>
+<body>
+  <div class="page-shell" id="page-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="首页.html" aria-label="干员九格首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </span>
+          <span class="brand-name">干员九格</span>
+        </a>
+        <div class="topbar-right">
+          <span class="data-status" id="data-status">正在加载…</span>
+          <button class="text-button" id="rules-button" type="button">规则说明</button>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深色模式"></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="control-strip">
+      <div class="control-strip-inner">
+        <details class="rarity-panel" id="rarity-panel">
+          <summary>
+            <strong>星级筛选</strong>
+            <span id="rarity-summary">全部星级</span>
+            <span class="rarity-count" id="rarity-count"></span>
+          </summary>
+          <div class="rarity-controls">
+            <div class="rarity-row">
+              <div class="rarity-filter" id="rarity-filter" role="group" aria-label="参与出题的星级"></div>
+              <div class="rarity-presets">
+                <button class="preset-button" id="preset-all" type="button">全部</button>
+                <button class="preset-button" id="preset-six" type="button">仅 6★</button>
+              </div>
+            </div>
+            <p class="rarity-hint">同时限定棋盘条件池与可选干员范围；调整后会自动生成新盘面。</p>
+          </div>
+        </details>
+
+        <div class="size-bar" aria-label="棋盘规格选择">
+          <span class="size-label">棋盘大小</span>
+          <div class="size-group" id="size-group" role="group" aria-label="棋盘尺寸 2×2 到 8×8"></div>
+        </div>
+      </div>
+    </div>
+
+    <main class="main-wrap" id="main-wrap">
+      <section class="status-bar" aria-label="当前对局状态">
+        <div class="status-metrics">
+          <span class="metric-pill is-accent">进度 <strong id="progress-text">0 / 9</strong></span>
+          <span class="metric-pill">尝试 <strong id="attempts-text">0</strong></span>
+          <span class="metric-pill">失误 <strong id="mistakes-text">0</strong></span>
+        </div>
+        <div class="status-actions">
+          <button class="secondary-button" id="new-board-button" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+            换一盘
+          </button>
+          <button class="primary-button" id="reveal-button" type="button">交卷看答案</button>
+        </div>
+      </section>
+
+      <p class="notice-banner" id="notice-banner" role="status" aria-live="polite" hidden></p>
+
+      <section class="result-banner" id="result-banner" aria-label="本局结算" hidden>
+        <div class="result-copy">
+          <span class="result-badge" id="result-badge">已交卷</span>
+          <h1 id="result-title">本局复盘</h1>
+          <p id="result-subtitle"></p>
+        </div>
+        <div class="result-actions">
+          <button class="primary-button" id="play-again-button" type="button">再来一盘 <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section class="board-section" aria-label="九格棋盘">
+        <div class="board-scroll" id="board-scroll" tabindex="0" role="region" aria-label="干员九格棋盘，大规格时可横向与纵向滚动">
+          <div class="grid-board" id="grid-board" data-size="3"></div>
+        </div>
+        <p class="board-tip" id="board-tip">点击任意空格填入同时满足行、列条件的干员，点击行/列标题可查看判定口径。</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-records">
+          <span id="record-summary">已完成 0 盘 · 满盘通关 0 盘</span>
+          <button class="text-button" id="clear-record-button" type="button">清除记录</button>
+        </div>
+        <nav class="footer-links" aria-label="创作者链接">
+          <a href="https://space.bilibili.com/389249150" target="_blank" rel="noopener noreferrer">B站</a>
+          <a href="https://www.douyin.com/user/MS4wLjABAAAA10EENdMMtzEytWZPzF2JCIGRJuP30J1V7nXfERlqHH4" target="_blank" rel="noopener noreferrer">抖音</a>
+          <a href="https://github.com/CoConuts-Milk0325/arknights-operator-guess" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 选人填格弹窗 -->
+  <div class="modal-backdrop" id="picker-modal" role="dialog" aria-modal="true" aria-labelledby="picker-title" hidden>
+    <div class="modal-card picker-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="picker-title">选择干员</h2>
+          <div class="picker-conditions" id="picker-conditions"></div>
+        </div>
+        <button class="icon-close" type="button" data-close-modal="picker-modal" aria-label="关闭弹窗">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="picker-search-wrap">
+        <input id="picker-search" type="search" autocomplete="off" placeholder="搜干员名、英文名、外号或拼音（如 dbl / 42）" aria-label="搜索干员">
+      </div>
+
+      <p class="picker-feedback" id="picker-feedback" role="alert" hidden></p>
+
+      <div class="picker-list" id="picker-list" role="listbox" aria-label="候选干员列表"></div>
+
+      <div class="modal-foot picker-foot">
+        <span class="picker-hint" id="picker-hint">支持方向键选择、回车填入</span>
+        <div class="picker-foot-actions">
+          <button class="secondary-button danger-ghost" id="picker-clear-button" type="button" hidden>清空此格</button>
+          <button class="secondary-button" type="button" data-close-modal="picker-modal">取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 条件口径说明弹窗 -->
+  <div class="modal-backdrop" id="note-modal" role="dialog" aria-modal="true" aria-labelledby="note-title" hidden>
+    <div class="modal-card info-card">
+      <div class="modal-head">
+        <h2 id="note-title">条件口径说明</h2>
+        <button class="icon-close" type="button" data-close-modal="note-modal" aria-label="关闭说明">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="note-content" id="note-content"></p>
+      </div>
+      <div class="modal-foot">
+        <span></span>
+        <button class="primary-button" type="button" data-close-modal="note-modal">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结算全解复盘弹窗 -->
+  <div class="modal-backdrop" id="solutions-modal" role="dialog" aria-modal="true" aria-labelledby="solutions-title" hidden>
+    <div class="modal-card solutions-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="solutions-title">本格全部可行干员</h2>
+          <p class="solutions-sub" id="solutions-sub"></p>
+        </div>
+        <button class="icon-close" type="button" data-close-modal="solutions-modal" aria-label="关闭全解弹窗">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="solutions-list" id="solutions-list"></div>
+      <div class="modal-foot">
+        <span class="picker-hint">点击任意干员可查看本地文字档案</span>
+        <button class="primary-button" type="button" data-close-modal="solutions-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 规则说明弹窗 -->
+  <div class="modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
+    <div class="modal-card info-card">
+      <div class="modal-head">
+        <h2 id="rules-title">玩法规则与口径</h2>
+        <button class="icon-close" type="button" data-close-modal="rules-modal" aria-label="关闭规则">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body rules-body">
+        <ul class="rules-list">
+          <li><strong>基本玩法</strong>：点击棋盘格子，填入同时满足该<strong>行条件</strong>与<strong>列条件</strong>的干员。</li>
+          <li><strong>不可重复</strong>：同一盘棋盘中不能重复使用同一名干员；每盘均经完备匹配校验，保证存在不重复通关解。已填好的格子可随时点击替换或清空。</li>
+          <li><strong>无限容错</strong>：答错不会中断对局，并会提示具体不满足哪一项条件；填满全部格子或点「交卷看答案」即可复盘每格全部可行干员并直达干员档案。</li>
+          <li><strong>规格与星级</strong>：支持 <strong>2×2 到 8×8</strong> 规格与任意星级多选（默认全星级，支持一键切「仅 6★」）。</li>
+          <li><strong>常用术语口径</strong>：「势力」以干员档案势力标志为准，不含隐藏势力；「阻挡」为精英 2 且无模组时的面板名义阻挡数；机制条件复用四线索玩法的精校口径。点击任意行/列标题均可查阅对应说明。</li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <span></span>
+        <button class="primary-button" type="button" data-close-modal="rules-modal">开始填格</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
