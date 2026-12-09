@@ -36,6 +36,15 @@
   --clues-soft: rgba(190, 46, 36, 0.08);
   --clues-line: rgba(190, 46, 36, 0.34);
 
+  /* 九格模块语义色（清透翡翠绿，浅色满足 5.4:1 AA 对比度） */
+  --grid: #0F766E;
+  --grid-hover: #115E59;
+  --grid-solid: #0F766E;
+  --grid-solid-hover: #115E59;
+  --grid-on-solid: #FFFFFF;
+  --grid-soft: rgba(15, 118, 110, 0.09);
+  --grid-line: rgba(15, 118, 110, 0.34);
+
   /* 状态色 */
   --ok: #15803D;
   --ok-soft: rgba(21, 128, 61, 0.10);
@@ -105,6 +114,14 @@
   --clues-on-solid: #FFFFFF;
   --clues-soft: rgba(242, 107, 94, 0.13);
   --clues-line: rgba(242, 107, 94, 0.38);
+
+  --grid: #2DD4BF;
+  --grid-hover: #5EEAD4;
+  --grid-solid: #2DD4BF;
+  --grid-solid-hover: #5EEAD4;
+  --grid-on-solid: #042F2E;
+  --grid-soft: rgba(45, 212, 191, 0.13);
+  --grid-line: rgba(45, 212, 191, 0.38);
 
   --ok: #4ADE80;
   --ok-soft: rgba(74, 222, 128, 0.13);

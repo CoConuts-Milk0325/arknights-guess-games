@@ -46,6 +46,16 @@
 !/portal/assets/
 !/portal/assets/voice.webp
 !/portal/assets/clues.webp
+!/portal/assets/grid.webp
+!/九格填干员/
+!/九格填干员/首页.html
+!/九格填干员/九格样式.css
+!/九格填干员/九格引擎.js
+!/九格填干员/九格交互.js
+!/九格填干员/生成九格数据.mjs
+!/九格填干员/九格数据.js
+!/九格填干员/干员搜索索引.js
+!/九格填干员/grid-engine.test.mjs
 
 # 双游戏统一维护：语音目录是普通源码，不再是子模块
 !/voice-guess-arknights/**

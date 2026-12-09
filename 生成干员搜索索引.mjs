@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,8 +53,10 @@ export async function generateOperatorSearchIndex() {
   }
 
   const serialized = JSON.stringify(index, null, 2);
-  await writeFile(join(root, '猜干员网页游戏', '干员搜索索引.js'),
-    `// 由最终外号表和游戏干员名册生成；运行 node 生成干员搜索索引.mjs 更新。\nwindow.OPERATOR_SEARCH_INDEX = ${serialized};\n`);
+  const browserIndex = `// 由最终外号表和游戏干员名册生成；运行 node 生成干员搜索索引.mjs 更新。\nwindow.OPERATOR_SEARCH_INDEX = ${serialized};\n`;
+  await writeFile(join(root, '猜干员网页游戏', '干员搜索索引.js'), browserIndex);
+  await mkdir(join(root, '九格填干员'), { recursive: true });
+  await writeFile(join(root, '九格填干员', '干员搜索索引.js'), browserIndex);
   await writeFile(join(root, 'voice-guess-arknights', 'src', 'operatorSearchIndex.json'), `${serialized}\n`);
   console.log(`干员搜索索引已生成：${Object.keys(index).length} 个名字，${Object.values(index).filter(entry => entry.aliases.length).length} 个名字有外号。`);
 }
