@@ -837,11 +837,24 @@ class CoreSemanticRepairTests(unittest.TestCase):
             "特克诺", "衡沙", "麦哲伦",
             "双月", "小满", "野鬃", "忍冬",
             "伊内丝", "薇薇安娜", "新约能天使", "黍",
+            "Mon3tr", "鞭刃",
         )
         for name in expected:
             with self.subTest(operator=name):
                 self.assertIn("attack:speed_up", self.clues(name))
         self.assertNotIn("attack:speed_up", self.clues("万顷"))
+
+    def test_true_aoe_covers_reaper_fortress_bombarder_and_explicit_skills(self):
+        expected = (
+            "羽毛笔", "海沫", "休谟斯", "圣约送葬人",
+            "号角", "灰毫", "火哨",
+            "迷迭香", "泰拉大陆调查团",
+            "卡涅利安", "天空盒", "行铃",
+            "涤火杰西卡", "温蒂", "石棉", "特米米", "新约能天使",
+        )
+        for name in expected:
+            with self.subTest(operator=name):
+                self.assertIn("attack:true_aoe", self.clues(name))
 
 
 if __name__ == "__main__":

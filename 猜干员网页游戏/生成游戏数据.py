@@ -1031,11 +1031,26 @@ def true_aoe(sources: list[tuple[str, str]]) -> tuple[str, str] | None:
         # PRTS 轰击术师分支明确写着「普通攻击同时攻击范围内的所有敌人」。
         if label == "特性" and phrase == "攻击造成超远距离的群体法术伤害":
             return label, "轰击术师：普通攻击同时攻击范围内的所有敌人"
+        # 收割者、要塞、投掷手、阵法术师、巡空者、行铃等分支特性本身属于无独立人数上限的群体/溅射伤害。
+        if label == "特性" and phrase.startswith("无法被友方角色治疗，攻击造成群体伤害"):
+            return "收割者分支", f"特性：{phrase}；普通攻击可伤害攻击范围内的所有敌人（仅回血上限等于阻挡数）"
+        if label == "特性" and phrase == "不阻挡敌人时优先远程群体物理攻击":
+            return "要塞分支", f"特性：{phrase}；不阻挡敌人时远程炮击在命中位置造成范围溅射物理伤害"
+        if label == "特性" and phrase.startswith("攻击对小范围的地面敌人造成两次物理伤害"):
+            return "投掷手分支", f"特性：{phrase}；普通攻击对命中点小范围地面敌人造成群体伤害与余震"
+        if label == "特性" and "技能开启时攻击造成群体法术伤害" in phrase:
+            return "阵法术师分支", f"特性：{phrase}；技能开启时可攻击范围内所有敌人"
+        if label == "特性" and "技能开启时降落且攻击造成群体物理伤害" in phrase:
+            return "巡空者分支", f"特性：{phrase}；技能开启时降落并造成群体物理伤害"
+        if label == "特性" and phrase == "开启技能后可以造成超远距离的群体物理伤害":
+            return label, f"特性：{phrase}"
         for sentence in re.split(r"[；;。\n]", phrase):
             area_recipient = False
             for clause in re.split(r"[，,]", sentence):
             # 「阻挡的所有敌人」有限定条件，是假群攻；不能只看到「所有」就计入真群攻。
-                if (re.search(r"(?:阻挡|被阻挡|攻击到|命中|锁定|冻结).{0,12}所有(?:地面|空中)?(?:敌人|目标)", clause)
+            # 注意排除「命中或到达终点时对范围内所有敌人」这类以“命中时”作时间状语的范围伤害。
+                if (re.search(r"(?:阻挡|被阻挡|攻击到|锁定|冻结).{0,12}所有(?:地面|空中)?(?:敌人|目标)", clause)
+                        or re.search(r"(?:被)?命中[^时对范围周围]{0,4}所有(?:地面|空中)?(?:敌人|目标)", clause)
                         or "随机攻击" in clause):
                     area_recipient = False
                     continue
@@ -1054,7 +1069,16 @@ def true_aoe(sources: list[tuple[str, str]]) -> tuple[str, str] | None:
             # 均是无人数上限的范围伤害；“周围最多3名敌人”不符合。
                 splash_target = re.search(
                     r"对(?:该)?目标(?:及其|和其|与其)?周围(?:的(?:敌人|敌军))?造成(?!的)", clause)
+                explicit_group_damage = (
+                    label.startswith("技能")
+                    and not re.search(r"召唤物|装置|无人机|眠兽", clause)
+                    and (
+                        re.search(r"(?:^|[，,；;。]|当次)攻击(?:变为|造成)群体(?:物理|法术|真实)?(?:伤害|攻击)", clause)
+                        or re.search(r"造成(?:一次)?(?:相当于)?(?:攻击力)?\d+%?(?:攻击力)?的?(?:群体(?:物理|法术|真实)?伤害|(?:物理|法术|真实)溅射伤害)", clause)
+                    )
+                )
                 if ((area_recipient or splash_target) and damage_action
+                        or explicit_group_damage
                         or re.search(rf"对.{{0,35}}{area_target}.{{0,15}}(?:进行(?:一次|多次)?攻击|发动.{{0,12}}斩击|使用.{{0,12}}切割|射击)", clause)
                     # 散射手的分支特性省略了谓语「攻击」，但特性确实攻击范围内全部敌人。
                         or (label == "特性" and clause == "攻击范围内的所有敌人")):
@@ -1154,6 +1178,25 @@ def self_attack_speed_up_skill(profile: dict) -> tuple[str, str] | None:
     for skill in profile["skills"]:
         if pattern.search(skill["text"]):
             return skill["name"], skill["text"]
+    # 技能明确放大可提高自身攻速的天赋（如 Mon3tr 二技能放大第二天赋、鞭刃一技能放大第一天赋并作用于自身）
+    talent_amp_re = re.compile(r"(第[一二]|两项)?天赋(?:的)?效果(?:提升|提高|增强|变为|翻倍)")
+    self_talent_aspd_re = re.compile(
+        r"(?:使目标及自身|自身(?:与|和)?[^，,；;。]{0,12}|阻挡数(?:大于等于|>=)?3的友方近战单位)[^，,；;。]{0,10}(?:攻击速度|攻速)\+(?:[1-9]\d*)"
+        r"|(?:^|[，,；;。])(?:攻击速度|攻速)\+(?:[1-9]\d*)"
+    )
+    for skill in profile["skills"]:
+        amp_match = talent_amp_re.search(skill["text"])
+        if not amp_match:
+            continue
+        which = amp_match.group(1)
+        indices = [0] if which == "第一" else ([1] if which == "第二" else list(range(len(profile["talents"]))))
+        for ti in indices:
+            if ti < len(profile["talents"]):
+                tname, ttext = profile["talents"][ti]
+                if self_talent_aspd_re.search(ttext):
+                    if "阻挡数大于等于3" in ttext and "阻挡数小于3" not in skill["text"]:
+                        continue
+                    return skill["name"], f"{skill['text']}（联动天赋「{tname}」：{ttext}）"
     return None
 
 

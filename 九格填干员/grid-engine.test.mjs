@@ -95,14 +95,25 @@ test('所有战斗机制与近战常态阻挡和四线索事实索引 100% 逐�
     );
   }
 
-  // 校验攻速提升（mech:attack:speed_up）覆盖特克诺等非标准句式干员，且排除仅停止攻击的万顷
+  // 校验技能加攻速（mech:attack:speed_up）与真群攻（mech:attack:true_aoe）回归修复
   const aspdCond = data.conditions.find((c) => c.id === 'mech:attack:speed_up');
   assert.ok(aspdCond, '缺少 mech:attack:speed_up 条件');
+  assert.equal(aspdCond.shortLabel, '技能加攻速');
   const aspdNames = new Set(aspdCond.members.map((idx) => data.operators[idx].name));
-  for (const name of ['特克诺', '衡沙', '麦哲伦', '双月', '小满', '野鬃', '忍冬', '伊内丝', '薇薇安娜', '新约能天使', '黍']) {
+  for (const name of ['特克诺', '衡沙', '麦哲伦', '双月', '小满', '野鬃', '忍冬', '伊内丝', '薇薇安娜', '新约能天使', '黍', 'Mon3tr', '鞭刃']) {
     assert.ok(aspdNames.has(name), `mech:attack:speed_up 遗漏了 ${name}`);
   }
-  assert.ok(!aspdNames.has('万顷'), '万顷二技能停止攻击不应归入自身攻速提升');
+  assert.ok(!aspdNames.has('万顷'), '万顷二技能停止攻击不应归入技能加攻速');
+
+  const concealCond = data.conditions.find((c) => c.id === 'mech:survival:conceal');
+  assert.ok(concealCond && concealCond.shortLabel === '技能迷彩/隐匿');
+
+  const aoeCond = data.conditions.find((c) => c.id === 'mech:attack:true_aoe');
+  assert.ok(aoeCond, '缺少 mech:attack:true_aoe 条件');
+  const aoeNames = new Set(aoeCond.members.map((idx) => data.operators[idx].name));
+  for (const name of ['羽毛笔', '海沫', '休谟斯', '圣约送葬人', '号角', '灰毫', '火哨', '迷迭香', '泰拉大陆调查团', '卡涅利安', '天空盒', '行铃', '涤火杰西卡', '温蒂', '石棉', '特米米', '新约能天使']) {
+    assert.ok(aoeNames.has(name), `mech:attack:true_aoe 遗漏了 ${name}`);
+  }
 });
 
 test('根目录 operators.json 已补全至 443 人且九格档案标签全部以它为主', async () => {

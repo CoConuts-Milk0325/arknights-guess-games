@@ -10,7 +10,7 @@ const root = dirname(dir);
 const CURATED_MECHANICS = [
   { factId: 'air:solo_none', shortLabel: '无对空能力', label: '机制：无对空', group: 'mech_air' },
   { factId: 'attack:true_aoe', shortLabel: '真群攻', label: '机制：真群攻', group: 'mech_attack' },
-  { factId: 'attack:speed_up', shortLabel: '攻速提升', label: '机制：攻速提升', group: 'mech_attack' },
+  { factId: 'attack:speed_up', shortLabel: '技能加攻速', label: '机制：技能加攻速', group: 'mech_attack' },
   { factId: 'attack:all_blocked', shortLabel: '挡打全员', label: '机制：挡打全员', group: 'mech_attack' },
   { factId: 'damage:can:arts', shortLabel: '法术伤害', label: '机制：法术伤害', group: 'mech_damage' },
   { factId: 'damage:can:true', shortLabel: '真实伤害', label: '机制：真实伤害', group: 'mech_damage' },
@@ -30,7 +30,7 @@ const CURATED_MECHANICS = [
   { factId: 'control:can:cold', shortLabel: '施加寒冷', label: '机制：寒冷', group: 'mech_control' },
   { factId: 'debuff:fragile', shortLabel: '施加脆弱', label: '机制：脆弱', group: 'mech_debuff' },
   { factId: 'debuff:defense', shortLabel: '降低敌防', label: '机制：降防', group: 'mech_debuff' },
-  { factId: 'survival:conceal', shortLabel: '迷彩/隐匿', label: '机制：迷彩/隐匿', group: 'mech_survival' },
+  { factId: 'survival:conceal', shortLabel: '技能迷彩/隐匿', label: '机制：技能迷彩/隐匿', group: 'mech_survival' },
 ];
 
 const INVALID_VALUES = new Set(['', '未知', '未公开', '未录入', '不明', '无', '——', '-', 'null', 'undefined']);
