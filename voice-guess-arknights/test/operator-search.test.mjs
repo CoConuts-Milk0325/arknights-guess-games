@@ -21,6 +21,11 @@ test('the final nickname table resolves aliases and their pinyin to canonical na
     ['xiaoyang', '艾雅法拉'], ['42', '史尔特尔'],
     ['EW', '维什戴尔'], ['奶羊', '纯烬艾雅法拉'],
     ['chongyue', '重岳'], ['qiubai', '仇白'],
+    ['bolv', '薄绿'], ['异银', '凛御银灰'],
+    ['芋圆', '予愿安洁莉娜'], ['睦头人', '若叶睦'],
+    ['塔子姐', '塔露拉'], ['内卫', '国度'],
+    ['二哥', '望'], ['妈妈酱', '电弧'],
+    ['克里斯汀小姐', 'Miss.Christine'], ['庸医', '阿'],
   ]) {
     assert.equal(searchOperators(query, operators)[0]?.name, expected, query)
   }

@@ -152,26 +152,47 @@ button:focus-visible,
   font-size: 12px;
 }
 
+.回到总站,
 .返回首页 {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--surface);
-  color: var(--fg);
+  color: var(--fg-2);
   font-size: 13px;
   font-weight: 600;
+  line-height: 1;
   text-decoration: none;
-  transition: transform 150ms var(--ease-out), border-color 150ms ease, color 150ms ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 150ms var(--ease-out), border-color 150ms ease, color 150ms ease, background-color 150ms ease;
 }
 
+.回到总站 svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.返回首页 {
+  color: var(--fg);
+}
+
+.回到总站:active,
 .返回首页:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .回到总站:hover {
+    border-color: var(--accent-line);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
   .返回首页:hover {
     border-color: var(--accent);
     color: var(--accent);

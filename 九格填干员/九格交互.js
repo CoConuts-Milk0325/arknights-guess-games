@@ -18,8 +18,8 @@
   ].map((id) => [id, $(id)]));
 
   if (!data || !engine || !Array.isArray(data.operators) || !Array.isArray(data.conditions)) {
-    ui['data-status'].textContent = '九格数据未加载';
-    ui['notice-banner'].textContent = '未能加载干员九格数据，请重新运行构建后刷新页面。';
+    ui['data-status'].textContent = '方格数据未加载';
+    ui['notice-banner'].textContent = '未能加载方格填干员数据，请重新运行构建后刷新页面。';
     ui['notice-banner'].hidden = false;
     return;
   }

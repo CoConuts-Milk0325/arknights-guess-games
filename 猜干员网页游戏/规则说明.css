@@ -438,6 +438,28 @@ h1 {
   }
 }
 
+@media (max-width: 600px) {
+  .docs-header-inner {
+    gap: 8px;
+  }
+  .brand-symbol {
+    display: none;
+  }
+  .docs-brand {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+  .back-link {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

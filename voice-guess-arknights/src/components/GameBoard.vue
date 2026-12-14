@@ -2,13 +2,22 @@
   <div class="voice-page">
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="brand">
-          <span class="brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 12h2l2-5 3 10 3-8 2 5 2-2h4"/>
+        <div class="topbar-left">
+          <a class="home-link" href="/" aria-label="返回总站首页">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
             </svg>
-          </span>
-          <h1 class="logo">语音猜干员</h1>
+            <span>首页</span>
+          </a>
+          <span class="topbar-sep" aria-hidden="true"></span>
+          <div class="brand">
+            <span class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12h2l2-5 3 10 3-8 2 5 2-2h4"/>
+              </svg>
+            </span>
+            <h1 class="logo">语音猜干员</h1>
+          </div>
         </div>
 
         <div class="top-controls" v-if="!showChallengeSetup">
@@ -700,6 +709,57 @@ watch([() => settings.inputMode, () => settings.maxGuesses], () => {
   gap: 10px 16px;
 }
 
+.topbar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.topbar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-white);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 150ms var(--ease-out), border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.home-link svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.home-link:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-link:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+  }
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -1131,12 +1191,14 @@ watch([() => settings.inputMode, () => settings.maxGuesses], () => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .home-link,
   .ctrl-btn,
   .theme-toggle-btn,
   .check-item,
   .start-btn {
     transition: none;
   }
+  .home-link:active,
   .ctrl-btn:active,
   .theme-toggle-btn:active,
   .check-item:active,

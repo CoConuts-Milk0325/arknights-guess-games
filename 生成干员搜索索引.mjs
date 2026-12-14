@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const root = fileURLToPath(new URL('./', import.meta.url));
 const require = createRequire(import.meta.url);
-const pronunciations = { 重岳: 'chong yue', 仇白: 'qiu bai' };
+const pronunciations = { 重岳: 'chong yue', 仇白: 'qiu bai', 薄绿: 'bo lv' };
 
 function normalize(value) {
   return value.normalize('NFKC').toLowerCase().replace(/[üǖǘǚǜ]/g, 'v')

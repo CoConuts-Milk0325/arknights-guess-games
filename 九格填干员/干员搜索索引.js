@@ -79,12 +79,22 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "misschristine": {
-    "aliases": [],
+    "aliases": [
+      "克里斯汀小姐",
+      "克里斯汀",
+      "黑猫"
+    ],
     "pinyinFull": [
-      "misschristine"
+      "misschristine",
+      "kelisitingxiaojie",
+      "kelisiting",
+      "heimao"
     ],
     "pinyinInitials": [
-      "misschristine"
+      "misschristine",
+      "klstxj",
+      "klst",
+      "hm"
     ]
   },
   "mon3tr": {
@@ -203,12 +213,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "临光": {
-    "aliases": [],
+    "aliases": [
+      "大临光",
+      "玛嘉烈"
+    ],
     "pinyinFull": [
-      "linguang"
+      "linguang",
+      "dalinguang",
+      "majialie"
     ],
     "pinyinInitials": [
-      "lg"
+      "lg",
+      "dlg",
+      "mjl"
     ]
   },
   "乌啾": {
@@ -261,12 +278,31 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "予愿安洁莉娜": {
-    "aliases": [],
+    "aliases": [
+      "芋圆",
+      "夏游洁",
+      "天上洁",
+      "异洁",
+      "异格安洁莉娜",
+      "飞天大星熊"
+    ],
     "pinyinFull": [
-      "yuyuananjielina"
+      "yuyuananjielina",
+      "yuyuan",
+      "xiayoujie",
+      "tianshangjie",
+      "yijie",
+      "yigeanjielina",
+      "feitiandaxingxiong"
     ],
     "pinyinInitials": [
-      "yyajln"
+      "yyajln",
+      "yy",
+      "xyj",
+      "tsj",
+      "yj",
+      "ygajln",
+      "ftdxx"
     ]
   },
   "云迹": {
@@ -288,9 +324,13 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "仇白": {
-    "aliases": [],
+    "aliases": [
+      "QB",
+      "球白"
+    ],
     "pinyinFull": [
-      "qiubai"
+      "qiubai",
+      "qb"
     ],
     "pinyinInitials": [
       "qb"
@@ -328,12 +368,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "伊桑": {
-    "aliases": [],
+    "aliases": [
+      "变色龙"
+    ],
     "pinyinFull": [
-      "yisang"
+      "yisang",
+      "bianselong"
     ],
     "pinyinInitials": [
-      "ys"
+      "ys",
+      "bsl"
     ]
   },
   "伊芙利特": {
@@ -505,12 +549,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "克莱门莎": {
-    "aliases": [],
+    "aliases": [
+      "小魔鬼鱼",
+      "深海饺子皮"
+    ],
     "pinyinFull": [
-      "kelaimensha"
+      "kelaimensha",
+      "xiaomoguiyu",
+      "shenhaijiaozipi"
     ],
     "pinyinInitials": [
-      "klms"
+      "klms",
+      "xmgy",
+      "shjzp"
     ]
   },
   "八幡海铃": {
@@ -545,12 +596,28 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "冻河": {
-    "aliases": [],
+    "aliases": [
+      "费奥多尔",
+      "费佳",
+      "小皇帝",
+      "挂机皇帝",
+      "冻河同志"
+    ],
     "pinyinFull": [
-      "donghe"
+      "donghe",
+      "feiaoduoer",
+      "feijia",
+      "xiaohuangdi",
+      "guajihuangdi",
+      "donghetongzhi"
     ],
     "pinyinInitials": [
-      "dh"
+      "dh",
+      "fade",
+      "fj",
+      "xhd",
+      "gjhd",
+      "dhtz"
     ]
   },
   "凛冬": {
@@ -567,12 +634,31 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "凛御银灰": {
-    "aliases": [],
+    "aliases": [
+      "异银",
+      "新银",
+      "SP银灰",
+      "谋银灰",
+      "现任哥",
+      "异格银灰"
+    ],
     "pinyinFull": [
-      "linyuyinhui"
+      "linyuyinhui",
+      "yiyin",
+      "xinyin",
+      "spyinhui",
+      "mouyinhui",
+      "xianrenge",
+      "yigeyinhui"
     ],
     "pinyinInitials": [
-      "lyyh"
+      "lyyh",
+      "yy",
+      "xy",
+      "spyh",
+      "myh",
+      "xrg",
+      "ygyh"
     ]
   },
   "凛视": {
@@ -611,15 +697,24 @@ window.OPERATOR_SEARCH_INDEX = {
   },
   "凯尔希思衡托": {
     "aliases": [
-      "天猫"
+      "天猫",
+      "异凯",
+      "新凯",
+      "异格凯尔希"
     ],
     "pinyinFull": [
       "kaierxisihengtuo",
-      "tianmao"
+      "tianmao",
+      "yikai",
+      "xinkai",
+      "yigekaierxi"
     ],
     "pinyinInitials": [
       "kexsht",
-      "tm"
+      "tm",
+      "yk",
+      "xk",
+      "ygkex"
     ]
   },
   "凯瑟琳": {
@@ -641,12 +736,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "初雪": {
-    "aliases": [],
+    "aliases": [
+      "恩雅",
+      "喀兰圣女"
+    ],
     "pinyinFull": [
-      "chuxue"
+      "chuxue",
+      "enya",
+      "kalanshengnv"
     ],
     "pinyinInitials": [
-      "cx"
+      "cx",
+      "ey",
+      "klsn"
     ]
   },
   "刺玫": {
@@ -764,12 +866,25 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "历阵锐枪芬": {
-    "aliases": [],
+    "aliases": [
+      "异芬",
+      "大芬",
+      "锐枪芬",
+      "异格芬"
+    ],
     "pinyinFull": [
-      "lizhenruiqiangfen"
+      "lizhenruiqiangfen",
+      "yifen",
+      "dafen",
+      "ruiqiangfen",
+      "yigefen"
     ],
     "pinyinInitials": [
-      "lzrqf"
+      "lzrqf",
+      "yf",
+      "df",
+      "rqf",
+      "ygf"
     ]
   },
   "双月": {
@@ -786,12 +901,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "古米": {
-    "aliases": [],
+    "aliases": [
+      "平底锅",
+      "熊厨"
+    ],
     "pinyinFull": [
-      "gumi"
+      "gumi",
+      "pingdiguo",
+      "xiongchu"
     ],
     "pinyinInitials": [
-      "gm"
+      "gm",
+      "pdg",
+      "xc"
     ]
   },
   "可露希尔": {
@@ -845,12 +967,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "号角": {
-    "aliases": [],
+    "aliases": [
+      "白狼",
+      "丽塔"
+    ],
     "pinyinFull": [
-      "haojiao"
+      "haojiao",
+      "bailang",
+      "lita"
     ],
     "pinyinInitials": [
-      "hj"
+      "hj",
+      "bl",
+      "lt"
     ]
   },
   "司霆惊蛰": {
@@ -885,12 +1014,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "吽": {
-    "aliases": [],
+    "aliases": [
+      "口牛"
+    ],
     "pinyinFull": [
-      "hong"
+      "hong",
+      "kouniu"
     ],
     "pinyinInitials": [
-      "h"
+      "h",
+      "kn"
     ]
   },
   "和弦": {
@@ -930,12 +1063,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "嘉维尔": {
-    "aliases": [],
+    "aliases": [
+      "鳄鱼"
+    ],
     "pinyinFull": [
-      "jiaweier"
+      "jiaweier",
+      "eyu"
     ],
     "pinyinInitials": [
-      "jwe"
+      "jwe",
+      "ey"
     ]
   },
   "嘉辛塔": {
@@ -966,12 +1103,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "国度": {
-    "aliases": [],
+    "aliases": [
+      "内卫",
+      "皇帝的利刃"
+    ],
     "pinyinFull": [
-      "guodu"
+      "guodu",
+      "neiwei",
+      "huangdideliren"
     ],
     "pinyinInitials": [
-      "gd"
+      "gd",
+      "nw",
+      "hddlr"
     ]
   },
   "图耶": {
@@ -1003,12 +1147,22 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "圣聆初雪": {
-    "aliases": [],
+    "aliases": [
+      "异初雪",
+      "SP初雪",
+      "异格初雪"
+    ],
     "pinyinFull": [
-      "shenglingchuxue"
+      "shenglingchuxue",
+      "yichuxue",
+      "spchuxue",
+      "yigechuxue"
     ],
     "pinyinInitials": [
-      "slcx"
+      "slcx",
+      "ycx",
+      "spcx",
+      "ygcx"
     ]
   },
   "地灵": {
@@ -1039,12 +1193,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "埃癸斯": {
-    "aliases": [],
+    "aliases": [
+      "Aigis",
+      "烤面包机"
+    ],
     "pinyinFull": [
-      "aiguisi"
+      "aiguisi",
+      "aigis",
+      "kaomianbaoji"
     ],
     "pinyinInitials": [
-      "ags"
+      "ags",
+      "aigis",
+      "kmbj"
     ]
   },
   "塑心": {
@@ -1073,12 +1234,28 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "塔露拉": {
-    "aliases": [],
+    "aliases": [
+      "塔子姐",
+      "塔rua",
+      "小塔",
+      "龙女",
+      "暴君"
+    ],
     "pinyinFull": [
-      "talula"
+      "talula",
+      "tazijie",
+      "tarua",
+      "xiaota",
+      "longnv",
+      "baojun"
     ],
     "pinyinInitials": [
-      "tll"
+      "tll",
+      "tzj",
+      "trua",
+      "xt",
+      "ln",
+      "bj"
     ]
   },
   "塞雷娅": {
@@ -1172,12 +1349,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "夜莺": {
-    "aliases": [],
+    "aliases": [
+      "丽兹",
+      "鸟笼"
+    ],
     "pinyinFull": [
-      "yeying"
+      "yeying",
+      "lizi",
+      "niaolong"
     ],
     "pinyinInitials": [
-      "yy"
+      "yy",
+      "lz",
+      "nl"
     ]
   },
   "夜魔": {
@@ -1267,12 +1451,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "娜斯提": {
-    "aliases": [],
+    "aliases": [
+      "土木女妖"
+    ],
     "pinyinFull": [
-      "nasiti"
+      "nasiti",
+      "tumunvyao"
     ],
     "pinyinInitials": [
-      "nst"
+      "nst",
+      "tmny"
     ]
   },
   "子月": {
@@ -1285,12 +1473,22 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "孑": {
-    "aliases": [],
+    "aliases": [
+      "孑哥",
+      "义父",
+      "鱼丸"
+    ],
     "pinyinFull": [
-      "jie"
+      "jie",
+      "jiege",
+      "yifu",
+      "yuwan"
     ],
     "pinyinInitials": [
-      "j"
+      "j",
+      "jg",
+      "yf",
+      "yw"
     ]
   },
   "守林人": {
@@ -1328,12 +1526,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "安比尔": {
-    "aliases": [],
+    "aliases": [
+      "鸽子精"
+    ],
     "pinyinFull": [
-      "anbier"
+      "anbier",
+      "gezijing"
     ],
     "pinyinInitials": [
-      "abe"
+      "abe",
+      "gzj"
     ]
   },
   "安洁莉娜": {
@@ -1353,12 +1555,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "安赛尔": {
-    "aliases": [],
+    "aliases": [
+      "男娘",
+      "兔兔"
+    ],
     "pinyinFull": [
-      "ansaier"
+      "ansaier",
+      "nanniang",
+      "tutu"
     ],
     "pinyinInitials": [
-      "ase"
+      "ase",
+      "nn",
+      "tt"
     ]
   },
   "宴": {
@@ -1380,12 +1589,25 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "寒芒克洛丝": {
-    "aliases": [],
+    "aliases": [
+      "寒克",
+      "异克",
+      "异格克洛丝",
+      "大克洛丝"
+    ],
     "pinyinFull": [
-      "hanmangkeluosi"
+      "hanmangkeluosi",
+      "hanke",
+      "yike",
+      "yigekeluosi",
+      "dakeluosi"
     ],
     "pinyinInitials": [
-      "hmkls"
+      "hmkls",
+      "hk",
+      "yk",
+      "ygkls",
+      "dkls"
     ]
   },
   "寻澜": {
@@ -1436,21 +1658,32 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "岳羽由加莉": {
-    "aliases": [],
+    "aliases": [
+      "由加莉"
+    ],
     "pinyinFull": [
-      "yueyuyoujiali"
+      "yueyuyoujiali",
+      "youjiali"
     ],
     "pinyinInitials": [
-      "yyyjl"
+      "yyyjl",
+      "yjl"
     ]
   },
   "崖心": {
-    "aliases": [],
+    "aliases": [
+      "恩希亚",
+      "钩子姐"
+    ],
     "pinyinFull": [
-      "yaxin"
+      "yaxin",
+      "enxiya",
+      "gouzijie"
     ],
     "pinyinInitials": [
-      "yx"
+      "yx",
+      "exy",
+      "gzj"
     ]
   },
   "嵯峨": {
@@ -1492,12 +1725,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "巫恋": {
-    "aliases": [],
+    "aliases": [
+      "娃娃",
+      "莫里斯"
+    ],
     "pinyinFull": [
-      "wulian"
+      "wulian",
+      "wawa",
+      "molisi"
     ],
     "pinyinInitials": [
-      "wl"
+      "wl",
+      "ww",
+      "mls"
     ]
   },
   "布丁": {
@@ -1685,24 +1925,34 @@ window.OPERATOR_SEARCH_INDEX = {
   },
   "怒潮凛冬": {
     "aliases": [
-      "草东"
+      "草东",
+      "异凛冬",
+      "异格凛冬"
     ],
     "pinyinFull": [
       "nuchaolindong",
-      "caodong"
+      "caodong",
+      "yilindong",
+      "yigelindong"
     ],
     "pinyinInitials": [
       "ncld",
-      "cd"
+      "cd",
+      "yld",
+      "ygld"
     ]
   },
   "惊蛰": {
-    "aliases": [],
+    "aliases": [
+      "小姨"
+    ],
     "pinyinFull": [
-      "jingzhe"
+      "jingzhe",
+      "xiaoyi"
     ],
     "pinyinInitials": [
-      "jz"
+      "jz",
+      "xy"
     ]
   },
   "慑砂": {
@@ -1724,12 +1974,22 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "战车": {
-    "aliases": [],
+    "aliases": [
+      "Tachanka",
+      "机枪哥",
+      "领主"
+    ],
     "pinyinFull": [
-      "zhanche"
+      "zhanche",
+      "tachanka",
+      "jiqiangge",
+      "lingzhu"
     ],
     "pinyinInitials": [
-      "zc"
+      "zc",
+      "tachanka",
+      "jqg",
+      "lz"
     ]
   },
   "截云": {
@@ -1751,12 +2011,22 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "承曦格雷伊": {
-    "aliases": [],
+    "aliases": [
+      "异格雷伊",
+      "异格格雷伊",
+      "SP格雷伊"
+    ],
     "pinyinFull": [
-      "chengxigeleiyi"
+      "chengxigeleiyi",
+      "yigeleiyi",
+      "yigegeleiyi",
+      "spgeleiyi"
     ],
     "pinyinInitials": [
-      "cxgly"
+      "cxgly",
+      "ygly",
+      "yggly",
+      "spgly"
     ]
   },
   "折光": {
@@ -1862,39 +2132,79 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "撷英调香师": {
-    "aliases": [],
+    "aliases": [
+      "异调香师",
+      "异香",
+      "异格调香师"
+    ],
     "pinyinFull": [
-      "xieyingtiaoxiangshi"
+      "xieyingtiaoxiangshi",
+      "yitiaoxiangshi",
+      "yixiang",
+      "yigediaoxiangshi"
     ],
     "pinyinInitials": [
-      "xytxs"
+      "xytxs",
+      "ytxs",
+      "yx",
+      "ygdxs"
     ]
   },
   "斑点": {
-    "aliases": [],
+    "aliases": [
+      "斑爷"
+    ],
     "pinyinFull": [
-      "bandian"
+      "bandian",
+      "banye"
     ],
     "pinyinInitials": [
-      "bd"
+      "bd",
+      "by"
     ]
   },
   "斥罪": {
-    "aliases": [],
+    "aliases": [
+      "法官",
+      "拉维妮娅"
+    ],
     "pinyinFull": [
-      "chizui"
+      "chizui",
+      "faguan",
+      "laweiniya"
     ],
     "pinyinInitials": [
-      "cz"
+      "cz",
+      "fg",
+      "lwny"
     ]
   },
   "斩业星熊": {
-    "aliases": [],
+    "aliases": [
+      "新熊",
+      "异熊",
+      "斩熊",
+      "熊二",
+      "异格星熊",
+      "东国队长"
+    ],
     "pinyinFull": [
-      "zhanyexingxiong"
+      "zhanyexingxiong",
+      "xinxiong",
+      "yixiong",
+      "zhanxiong",
+      "xionger",
+      "yigexingxiong",
+      "dongguoduizhang"
     ],
     "pinyinInitials": [
-      "zyxx"
+      "zyxx",
+      "xx",
+      "yx",
+      "zx",
+      "xe",
+      "ygxx",
+      "dgdz"
     ]
   },
   "断崖": {
@@ -1907,12 +2217,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "断罪者": {
-    "aliases": [],
+    "aliases": [
+      "大孔雀"
+    ],
     "pinyinFull": [
-      "duanzuizhe"
+      "duanzuizhe",
+      "dakongque"
     ],
     "pinyinInitials": [
-      "dzz"
+      "dzz",
+      "dkq"
     ]
   },
   "斯卡蒂": {
@@ -2001,12 +2315,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "星源": {
-    "aliases": [],
+    "aliases": [
+      "吉妮"
+    ],
     "pinyinFull": [
-      "xingyuan"
+      "xingyuan",
+      "jini"
     ],
     "pinyinInitials": [
-      "xy"
+      "xy",
+      "jn"
     ]
   },
   "星熊": {
@@ -2035,21 +2353,29 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "普罗旺斯": {
-    "aliases": [],
+    "aliases": [
+      "大尾巴"
+    ],
     "pinyinFull": [
-      "puluowangsi"
+      "puluowangsi",
+      "daweiba"
     ],
     "pinyinInitials": [
-      "plws"
+      "plws",
+      "dwb"
     ]
   },
   "暗索": {
-    "aliases": [],
+    "aliases": [
+      "钩子"
+    ],
     "pinyinFull": [
-      "ansuo"
+      "ansuo",
+      "gouzi"
     ],
     "pinyinInitials": [
-      "as"
+      "as",
+      "gz"
     ]
   },
   "暮落": {
@@ -2098,12 +2424,31 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "望": {
-    "aliases": [],
+    "aliases": [
+      "二哥",
+      "岁老二",
+      "大炎棋圣",
+      "臭棋篓子",
+      "奶牛龙",
+      "尾巴肥肥大人"
+    ],
     "pinyinFull": [
-      "wang"
+      "wang",
+      "erge",
+      "suilaoer",
+      "dayanqisheng",
+      "chouqilouzi",
+      "nainiulong",
+      "weibafeifeidaren"
     ],
     "pinyinInitials": [
-      "w"
+      "w",
+      "eg",
+      "sle",
+      "dyqs",
+      "cqlz",
+      "nnl",
+      "wbffdr"
     ]
   },
   "末药": {
@@ -2289,21 +2634,32 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "梅": {
-    "aliases": [],
+    "aliases": [
+      "小黄鸭"
+    ],
     "pinyinFull": [
-      "mei"
+      "mei",
+      "xiaohuangya"
     ],
     "pinyinInitials": [
-      "m"
+      "m",
+      "xhy"
     ]
   },
   "梅尔": {
-    "aliases": [],
+    "aliases": [
+      "水獭",
+      "咪波"
+    ],
     "pinyinFull": [
-      "meier"
+      "meier",
+      "shuita",
+      "mibo"
     ],
     "pinyinInitials": [
-      "me"
+      "me",
+      "st",
+      "mb"
     ]
   },
   "梓兰": {
@@ -2344,12 +2700,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "森西": {
-    "aliases": [],
+    "aliases": [
+      "矮人",
+      "大厨"
+    ],
     "pinyinFull": [
-      "senxi"
+      "senxi",
+      "airen",
+      "dachu"
     ],
     "pinyinInitials": [
-      "sx"
+      "sx",
+      "ar",
+      "dc"
     ]
   },
   "槐琥": {
@@ -2429,12 +2792,22 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "水月": {
-    "aliases": [],
+    "aliases": [
+      "小水母",
+      "水母",
+      "月宝"
+    ],
     "pinyinFull": [
-      "shuiyue"
+      "shuiyue",
+      "xiaoshuimu",
+      "shuimu",
+      "yuebao"
     ],
     "pinyinInitials": [
-      "sy"
+      "sy",
+      "xsm",
+      "sm",
+      "yb"
     ]
   },
   "水灯心": {
@@ -2698,21 +3071,44 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "温蒂": {
-    "aliases": [],
+    "aliases": [
+      "小海龙",
+      "水炮",
+      "推蒂"
+    ],
     "pinyinFull": [
-      "wendi"
+      "wendi",
+      "xiaohailong",
+      "shuipao",
+      "tuidi"
     ],
     "pinyinInitials": [
-      "wd"
+      "wd",
+      "xhl",
+      "sp",
+      "td"
     ]
   },
   "溯光星源": {
-    "aliases": [],
+    "aliases": [
+      "异星源",
+      "SP星源",
+      "异格星源",
+      "赠星源"
+    ],
     "pinyinFull": [
-      "suguangxingyuan"
+      "suguangxingyuan",
+      "yixingyuan",
+      "spxingyuan",
+      "yigexingyuan",
+      "zengxingyuan"
     ],
     "pinyinInitials": [
-      "sgxy"
+      "sgxy",
+      "yxy",
+      "spxy",
+      "ygxy",
+      "zxy"
     ]
   },
   "澄闪": {
@@ -2729,12 +3125,25 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "濯尘芙蓉": {
-    "aliases": [],
+    "aliases": [
+      "异芙蓉",
+      "异芙",
+      "异格芙蓉",
+      "SP芙蓉"
+    ],
     "pinyinFull": [
-      "zhuochenfurong"
+      "zhuochenfurong",
+      "yifurong",
+      "yifu",
+      "yigefurong",
+      "spfurong"
     ],
     "pinyinInitials": [
-      "zcfr"
+      "zcfr",
+      "yfr",
+      "yf",
+      "ygfr",
+      "spfr"
     ]
   },
   "火哨": {
@@ -2756,12 +3165,22 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "火龙s黑角": {
-    "aliases": [],
+    "aliases": [
+      "火龙黑角",
+      "异黑角",
+      "异格黑角"
+    ],
     "pinyinFull": [
-      "huolongsheijiao"
+      "huolongsheijiao",
+      "huolongheijiao",
+      "yiheijiao",
+      "yigeheijiao"
     ],
     "pinyinInitials": [
-      "hlshj"
+      "hlshj",
+      "hlhj",
+      "yhj",
+      "yghj"
     ]
   },
   "灰喉": {
@@ -2799,12 +3218,23 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "灵知": {
-    "aliases": [],
+    "aliases": [
+      "灵芝",
+      "冰鸟",
+      "喀兰孔明",
+      "诺曼"
+    ],
     "pinyinFull": [
-      "lingzhi"
+      "lingzhi",
+      "bingniao",
+      "kalankongming",
+      "nuoman"
     ],
     "pinyinInitials": [
-      "lz"
+      "lz",
+      "bn",
+      "klkm",
+      "nm"
     ]
   },
   "炎客": {
@@ -2826,12 +3256,25 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "炎狱炎熔": {
-    "aliases": [],
+    "aliases": [
+      "异炎熔",
+      "异格炎熔",
+      "SP炎熔",
+      "大炎熔"
+    ],
     "pinyinFull": [
-      "yanyuyanrong"
+      "yanyuyanrong",
+      "yiyanrong",
+      "yigeyanrong",
+      "spyanrong",
+      "dayanrong"
     ],
     "pinyinInitials": [
-      "yyyr"
+      "yyyr",
+      "yyr",
+      "ygyr",
+      "spyr",
+      "dyr"
     ]
   },
   "烈夏": {
@@ -2844,12 +3287,22 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "烛煌": {
-    "aliases": [],
+    "aliases": [
+      "异煌",
+      "火煌",
+      "异格煌"
+    ],
     "pinyinFull": [
-      "zhuhuang"
+      "zhuhuang",
+      "yihuang",
+      "huohuang",
+      "yigehuang"
     ],
     "pinyinInitials": [
-      "zh"
+      "zh",
+      "yh",
+      "hh",
+      "ygh"
     ]
   },
   "焰尾": {
@@ -2885,12 +3338,25 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "焰狐龙梓兰": {
-    "aliases": [],
+    "aliases": [
+      "异梓兰",
+      "焰梓",
+      "泡狐梓兰",
+      "异格梓兰"
+    ],
     "pinyinFull": [
-      "yanhulongzilan"
+      "yanhulongzilan",
+      "yizilan",
+      "yanzi",
+      "paohuzilan",
+      "yigezilan"
     ],
     "pinyinInitials": [
-      "yhlzl"
+      "yhlzl",
+      "yzl",
+      "yz",
+      "phzl",
+      "ygzl"
     ]
   },
   "煌": {
@@ -3039,12 +3505,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "珊比": {
-    "aliases": [],
+    "aliases": [
+      "耳朵肥肥大人"
+    ],
     "pinyinFull": [
-      "shanbi"
+      "shanbi",
+      "erduofeifeidaren"
     ],
     "pinyinInitials": [
-      "sb"
+      "sb",
+      "edffdr"
     ]
   },
   "琳琅诗怀雅": {
@@ -3096,12 +3566,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "电弧": {
-    "aliases": [],
+    "aliases": [
+      "妈妈酱",
+      "读心术"
+    ],
     "pinyinFull": [
-      "dianhu"
+      "dianhu",
+      "mamajiang",
+      "duxinshu"
     ],
     "pinyinInitials": [
-      "dh"
+      "dh",
+      "mmj",
+      "dxs"
     ]
   },
   "白金": {
@@ -3306,12 +3783,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "红": {
-    "aliases": [],
+    "aliases": [
+      "大尾巴狼"
+    ],
     "pinyinFull": [
-      "hong"
+      "hong",
+      "daweibalang"
     ],
     "pinyinInitials": [
-      "h"
+      "h",
+      "dwbl"
     ]
   },
   "红云": {
@@ -3358,12 +3839,28 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "结城理": {
-    "aliases": [],
+    "aliases": [
+      "理",
+      "P3主角",
+      "理哥",
+      "门扉",
+      "有里凑"
+    ],
     "pinyinFull": [
-      "jiechengli"
+      "jiechengli",
+      "li",
+      "p3zhujue",
+      "lige",
+      "menfei",
+      "youlicou"
     ],
     "pinyinInitials": [
-      "jcl"
+      "jcl",
+      "l",
+      "p3zj",
+      "lg",
+      "mf",
+      "ylc"
     ]
   },
   "绮良": {
@@ -3395,12 +3892,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "维伊": {
-    "aliases": [],
+    "aliases": [
+      "VE"
+    ],
     "pinyinFull": [
-      "weiyi"
+      "weiyi",
+      "ve"
     ],
     "pinyinInitials": [
-      "wy"
+      "wy",
+      "ve"
     ]
   },
   "维娜维多利亚": {
@@ -3504,12 +4005,25 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "罗德岛隐秘队": {
-    "aliases": [],
+    "aliases": [
+      "猫狗车",
+      "随从隐秘队",
+      "艾露猫",
+      "牙猎犬"
+    ],
     "pinyinFull": [
-      "luodedaoyinmidui"
+      "luodedaoyinmidui",
+      "maogouche",
+      "suicongyinmidui",
+      "ailumao",
+      "yaliequan"
     ],
     "pinyinInitials": [
-      "lddymd"
+      "lddymd",
+      "mgc",
+      "scymd",
+      "alm",
+      "ylq"
     ]
   },
   "罗比菈塔": {
@@ -3522,12 +4036,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "羽毛笔": {
-    "aliases": [],
+    "aliases": [
+      "拉菲艾拉",
+      "毛笔"
+    ],
     "pinyinFull": [
-      "yumaobi"
+      "yumaobi",
+      "lafeiaila",
+      "maobi"
     ],
     "pinyinInitials": [
-      "ymb"
+      "ymb",
+      "lfal",
+      "mb"
     ]
   },
   "翎羽": {
@@ -3732,12 +4253,28 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "若叶睦": {
-    "aliases": [],
+    "aliases": [
+      "睦",
+      "小睦",
+      "睦头人",
+      "Mortis",
+      "墨提斯"
+    ],
     "pinyinFull": [
-      "ruoyemu"
+      "ruoyemu",
+      "mu",
+      "xiaomu",
+      "mutouren",
+      "mortis",
+      "motisi"
     ],
     "pinyinInitials": [
-      "rym"
+      "rym",
+      "m",
+      "xm",
+      "mtr",
+      "mortis",
+      "mts"
     ]
   },
   "苦艾": {
@@ -3785,9 +4322,12 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "莫菲丝": {
-    "aliases": [],
+    "aliases": [
+      "莫非是"
+    ],
     "pinyinFull": [
-      "mofeisi"
+      "mofeisi",
+      "mofeishi"
     ],
     "pinyinInitials": [
       "mfs"
@@ -3819,12 +4359,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "莱欧斯": {
-    "aliases": [],
+    "aliases": [
+      "老莱"
+    ],
     "pinyinFull": [
-      "laiousi"
+      "laiousi",
+      "laolai"
     ],
     "pinyinInitials": [
-      "los"
+      "los",
+      "ll"
     ]
   },
   "菲亚梅塔": {
@@ -3894,12 +4438,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "薄绿": {
-    "aliases": [],
+    "aliases": [
+      "薄荷绿"
+    ],
     "pinyinFull": [
-      "baolv"
+      "bolv",
+      "bohelv"
     ],
     "pinyinInitials": [
-      "bl"
+      "bl",
+      "bhl"
     ]
   },
   "薇薇安娜": {
@@ -3919,12 +4467,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "虎狼丸": {
-    "aliases": [],
+    "aliases": [
+      "小狗",
+      "狗狗"
+    ],
     "pinyinFull": [
-      "hulangwan"
+      "hulangwan",
+      "xiaogou",
+      "gougou"
     ],
     "pinyinInitials": [
-      "hlw"
+      "hlw",
+      "xg",
+      "gg"
     ]
   },
   "蚀清": {
@@ -4035,21 +4590,29 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "角峰": {
-    "aliases": [],
+    "aliases": [
+      "雪山猛男"
+    ],
     "pinyinFull": [
-      "jiaofeng"
+      "jiaofeng",
+      "xueshanmengnan"
     ],
     "pinyinInitials": [
-      "jf"
+      "jf",
+      "xsmn"
     ]
   },
   "讯使": {
-    "aliases": [],
+    "aliases": [
+      "讯总"
+    ],
     "pinyinFull": [
-      "xunshi"
+      "xunshi",
+      "xunzong"
     ],
     "pinyinInitials": [
-      "xs"
+      "xs",
+      "xz"
     ]
   },
   "诗怀雅": {
@@ -4093,12 +4656,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "谬因": {
-    "aliases": [],
+    "aliases": [
+      "高耳基",
+      "托妮"
+    ],
     "pinyinFull": [
-      "miuyin"
+      "miuyin",
+      "gaoerji",
+      "tuoni"
     ],
     "pinyinInitials": [
-      "my"
+      "my",
+      "gej",
+      "tn"
     ]
   },
   "豆苗": {
@@ -4120,12 +4690,25 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "贝洛内": {
-    "aliases": [],
+    "aliases": [
+      "德米特里",
+      "德男士",
+      "贝贝",
+      "牢贝"
+    ],
     "pinyinFull": [
-      "beiluonei"
+      "beiluonei",
+      "demiteli",
+      "denanshi",
+      "beibei",
+      "laobei"
     ],
     "pinyinInitials": [
-      "bln"
+      "bln",
+      "dmtl",
+      "dns",
+      "bb",
+      "lb"
     ]
   },
   "贾维": {
@@ -4148,15 +4731,24 @@ window.OPERATOR_SEARCH_INDEX = {
   },
   "赤刃明霄陈": {
     "aliases": [
-      "火陈"
+      "火陈",
+      "剑陈",
+      "赤陈",
+      "赤霄陈"
     ],
     "pinyinFull": [
       "chirenmingxiaochen",
-      "huochen"
+      "huochen",
+      "jianchen",
+      "chichen",
+      "chixiaochen"
     ],
     "pinyinInitials": [
       "crmxc",
-      "hc"
+      "hc",
+      "jc",
+      "cc",
+      "cxc"
     ]
   },
   "赫德雷": {
@@ -4194,12 +4786,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "赫默": {
-    "aliases": [],
+    "aliases": [
+      "猫头鹰"
+    ],
     "pinyinFull": [
-      "hemo"
+      "hemo",
+      "maotouying"
     ],
     "pinyinInitials": [
-      "hm"
+      "hm",
+      "mty"
     ]
   },
   "跃跃": {
@@ -4305,21 +4901,44 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "遥": {
-    "aliases": [],
+    "aliases": [
+      "金鱼姬",
+      "羽生萌萌香"
+    ],
     "pinyinFull": [
-      "yao"
+      "yao",
+      "jinyuji",
+      "yushengmengmengxiang"
     ],
     "pinyinInitials": [
-      "y"
+      "y",
+      "jyj",
+      "ysmmx"
     ]
   },
   "酒神": {
-    "aliases": [],
+    "aliases": [
+      "9神",
+      "异傀",
+      "异格傀影",
+      "小卢",
+      "卢西恩"
+    ],
     "pinyinFull": [
-      "jiushen"
+      "jiushen",
+      "9shen",
+      "yikui",
+      "yigekuiying",
+      "xiaolu",
+      "luxien"
     ],
     "pinyinInitials": [
-      "js"
+      "js",
+      "9s",
+      "yk",
+      "ygky",
+      "xl",
+      "lxe"
     ]
   },
   "酸糖": {
@@ -4444,12 +5063,16 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "锡人": {
-    "aliases": [],
+    "aliases": [
+      "铁皮人"
+    ],
     "pinyinFull": [
-      "xiren"
+      "xiren",
+      "tiepiren"
     ],
     "pinyinInitials": [
-      "xr"
+      "xr",
+      "tpr"
     ]
   },
   "锡兰": {
@@ -4471,12 +5094,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "闪击": {
-    "aliases": [],
+    "aliases": [
+      "Blitz",
+      "闪盾"
+    ],
     "pinyinFull": [
-      "shanji"
+      "shanji",
+      "blitz",
+      "shandun"
     ],
     "pinyinInitials": [
-      "sj"
+      "sj",
+      "blitz",
+      "sd"
     ]
   },
   "闪灵": {
@@ -4496,12 +5126,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "阿": {
-    "aliases": [],
+    "aliases": [
+      "庸医",
+      "内鬼"
+    ],
     "pinyinFull": [
-      "a"
+      "a",
+      "yongyi",
+      "neigui"
     ],
     "pinyinInitials": [
-      "a"
+      "a",
+      "yy",
+      "ng"
     ]
   },
   "阿兰娜": {
@@ -4531,12 +5168,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "阿消": {
-    "aliases": [],
+    "aliases": [
+      "消防员",
+      "说唱松鼠"
+    ],
     "pinyinFull": [
-      "axiao"
+      "axiao",
+      "xiaofangyuan",
+      "shuochangsongshu"
     ],
     "pinyinInitials": [
-      "ax"
+      "ax",
+      "xfy",
+      "scss"
     ]
   },
   "阿米娅": {
@@ -4665,12 +5309,22 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "雷狼龙s空爆": {
-    "aliases": [],
+    "aliases": [
+      "雷狼空爆",
+      "异空爆",
+      "异格空爆"
+    ],
     "pinyinFull": [
-      "leilanglongskongbao"
+      "leilanglongskongbao",
+      "leilangkongbao",
+      "yikongbao",
+      "yigekongbao"
     ],
     "pinyinInitials": [
-      "lllskb"
+      "lllskb",
+      "llkb",
+      "ykb",
+      "ygkb"
     ]
   },
   "雷蛇": {
@@ -4799,12 +5453,19 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "食铁兽": {
-    "aliases": [],
+    "aliases": [
+      "熊猫",
+      "功夫熊猫"
+    ],
     "pinyinFull": [
-      "shitieshou"
+      "shitieshou",
+      "xiongmao",
+      "gongfuxiongmao"
     ],
     "pinyinInitials": [
-      "sts"
+      "sts",
+      "xm",
+      "gfxm"
     ]
   },
   "香草": {
@@ -4951,21 +5612,30 @@ window.OPERATOR_SEARCH_INDEX = {
     ]
   },
   "齐尔查克": {
-    "aliases": [],
+    "aliases": [
+      "奇尔查克",
+      "半身人"
+    ],
     "pinyinFull": [
-      "qierchake"
+      "qierchake",
+      "banshenren"
     ],
     "pinyinInitials": [
-      "qeck"
+      "qeck",
+      "bsr"
     ]
   },
   "龙舌兰": {
-    "aliases": [],
+    "aliases": [
+      "埃内斯托"
+    ],
     "pinyinFull": [
-      "longshelan"
+      "longshelan",
+      "aineisituo"
     ],
     "pinyinInitials": [
-      "lsl"
+      "lsl",
+      "anst"
     ]
   }
 };
