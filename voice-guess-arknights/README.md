@@ -4,7 +4,7 @@
 
 统一站点配置地址：https://coconutsmilk.top/voice/
 
-本目录已合并为 `arknights-operator-guess` 仓库的普通源码目录。日常构建、测试与整站预览优先使用上一级 README 的根目录命令；所有修改只向主仓库提交。原独立域名及本目录中的 CNAME、GitHub Pages 工作流为历史独立部署配置，不参与整站构建。
+本目录已合并为 `arknights-guess-games` 仓库的普通源码目录。日常构建、测试与整站预览优先使用上一级 README 的根目录命令；所有修改只向主仓库提交。原独立域名及本目录中的 CNAME、GitHub Pages 工作流为历史独立部署配置，不参与整站构建。
 
 ## 本地开发
 

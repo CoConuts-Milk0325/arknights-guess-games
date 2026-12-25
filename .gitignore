@@ -58,7 +58,7 @@
 !/九格填干员/干员搜索索引.js
 !/九格填干员/grid-engine.test.mjs
 
-# 双游戏统一维护：语音目录是普通源码，不再是子模块
+# 统一维护：语音目录是普通源码，不再是子模块
 !/voice-guess-arknights/**
 !/package.json
 !/package-lock.json
