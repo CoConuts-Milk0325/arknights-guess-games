@@ -17,7 +17,7 @@ const CURATED_MECHANICS = [
   { factId: 'damage:can:elemental', shortLabel: '元素损伤', label: '机制：元素损伤', group: 'mech_damage' },
   { factId: 'damage:over_time', shortLabel: '持续伤害', label: '机制：持续伤害', group: 'mech_damage' },
   { factId: 'heal:direct_other', shortLabel: '治疗友方', label: '机制：治疗友方', group: 'mech_heal' },
-  { factId: 'heal:hunger', shortLabel: '缓回治疗', label: '机制：缓回治疗', group: 'mech_heal' },
+  { factId: 'heal:hunger', shortLabel: '生命回复', label: '机制：生命回复', group: 'mech_heal' },
   { factId: 'summon:has', shortLabel: '拥有召唤物', label: '机制：拥有召唤物', group: 'mech_summon' },
   { factId: 'control:can:stun', shortLabel: '施加晕眩', label: '机制：晕眩', group: 'mech_control' },
   { factId: 'control:can:slow', shortLabel: '施加停顿', label: '机制：停顿', group: 'mech_control' },

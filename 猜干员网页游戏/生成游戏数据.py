@@ -312,6 +312,10 @@ REVIEWED_EXCLUSIONS = {
     "char_350_surtr": {"ally:survival:max_hp", "ally:survival_nonheal"},
     "char_478_kirara": {"heal:hunger"},
     "char_202_demkni": {"heal:hunger"},
+    # 用户实测：森西二技能「团体魔物大餐」烹饪期间每秒回血无法作用于绝食干员（底层 tick_heal_scale）。
+    "char_4143_sensi": {"heal:hunger"},
+    # 用户裁定：予愿安洁莉娜第二天赋仅作用于起飞且阻挡的友方干员，目前无常驻受治疗限制的合法受众。
+    "char_1015_aglna2": {"heal:hunger"},
     "char_159_peacok": {"control:can:stun"},
     "char_4147_mitm": {"mechanic:stop_attack"},
     "char_1016_agoat2": {"attack:5_hits"},
@@ -951,14 +955,13 @@ def direct_heal(sources: list[tuple[str, str]]) -> bool:
 
 @lru_cache(maxsize=1)
 def healing_restricted_recipients() -> tuple[dict, ...]:
-    """从资料快照提取受治疗限制的本体与傀儡师替身，以及它们的受众标签。"""
+    """从资料快照提取受治疗限制的干员（不含傀儡师；替身持续期间可被治疗），以及它们的受众标签。"""
     records = json.loads(SOURCE.read_text(encoding="utf-8"))["干员"].values()
     result = []
     for record in records:
         basic = record["形态资料"][record["形态ID列表"][0]]["干员基础数据"]
         branch = basic.get("职业分支编号")
-        if not (re.search(r"无法被.{0,12}治疗|不成为.{0,12}治疗目标", clean(basic.get("描述")))
-                or branch == "dollkeeper"):
+        if not re.search(r"无法被.{0,12}治疗|不成为.{0,12}治疗目标", clean(basic.get("描述"))):
             continue
         faction_records = [basic, *(basic.get("其他所属势力") or [])]
         factions = {entry.get(key) for entry in faction_records
@@ -975,7 +978,7 @@ def regen_recipient_status(phrase: str) -> bool | None:
         return True
     professions = {"先锋", "近卫", "重装", "狙击", "术师", "医疗", "辅助", "特种"}
     branch_ids = {name: key for key, name in BRANCH_NAMES.items()}
-    # 本地原始势力 ID abyssal 对应深海猎人；其傀儡师替身也受治疗限制。
+    # 本地原始势力 ID abyssal 对应深海猎人；当前深海猎人中无常驻受治疗限制干员。
     faction_ids = {"深海猎人": "abyssal"}
     unknown = False
     for scope in scopes:
@@ -998,7 +1001,7 @@ def own_regen(sources: list[tuple[str, str]]) -> tuple[str, str] | None:
             if re.search(r"(?:友方|我方|其他).{0,18}(?:干员|单位).{0,45}生命回复速度", clause):
                 return label, compact(phrase)
             m = re.search(r"(?:所有|全体|全场|全地图|周围|附近|范围内|攻击范围内|场上|地块上|播种地块|落点周围|【[^】]+】干员|友方|我方|其他干员|其他友方|其他角色)"
-                          r"[^，,；;。]{0,25}"
+                          r"[^，,；;。]{0,35}"
                           r"(?:每秒(?:回复|恢复)|持续恢复|持续回复|获得每秒回复)(?!.{0,25}损伤).{0,30}(?:生命|最大生命)", clause)
             if not m:
                 m = re.search(r"(?:使|令|让)[^，,；;。]{0,25}(?:周围|友方|我方|其他|所有|全体|全场|范围内)[^，,；;。]{0,20}每秒(?:回复|恢复)(?!.{0,25}损伤).{0,30}(?:生命|最大生命)", clause)
@@ -1585,6 +1588,34 @@ def possible_support(profile: dict, kind: str) -> bool:
     return False
 
 
+def shared_talent_effect(profile: dict, predicate) -> tuple[str, str] | None:
+    """识别技能把指定天赋的自身效果赋予友方或全场干员。"""
+    cn_index = {"一": 0, "二": 1, "三": 2, "1": 0, "2": 1, "3": 2}
+    for skill in profile["skills"]:
+        match = re.search(
+            r"将第([一二三123])天赋(?:的)?效果赋予(?:全场所有|全体|所有|其他|友方|我方)(?:友方|我方)?(?:干员|单位)",
+            skill["text"],
+        )
+        if not match:
+            continue
+        talent_idx = cn_index[match.group(1)]
+        if talent_idx >= len(profile["talents"]):
+            continue
+        base_name, base_text = profile["talents"][talent_idx]
+        candidates = [(f"天赋「{base_name}」", base_text)]
+        for module in profile["modules"]:
+            replacement = module["talent"].get(talent_idx)
+            if replacement:
+                candidates.append((f"天赋「{base_name}」／模组「{module['name']}」", replacement[1]))
+        for label, text in candidates:
+            if predicate(text):
+                return (
+                    f"技能「{skill['name']}」＋{label}",
+                    f"{match.group(0)}；{compact(text)}",
+                )
+    return None
+
+
 def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple[str, str, str, str, str]]:
     """(id, family, topic, clue, evidence); each fact is true for this operator."""
     output = []
@@ -1756,22 +1787,12 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
             topic = {"talent:faction_attack_speed": "ally_output",
                      "talent:extra_heal_target": "heal_targets"}.get(key, key)
             add(key, "天赋", topic, sentence, f"天赋「{found[0]}」：{compact(found[1])}")
-    is_theme_pattern = r"在【(?:傀影与猩红孤钻|水月与深蓝之树|探索者的银凇止境|萨卡兹的无终奇语|岁的界园志异)】中"
+    is_theme_pattern = r"在【(?:傀影与猩红孤钻|水月与深蓝之树|探索者的银凇止境|萨卡兹的无终奇语|岁的界园志异|沉沦者的黑流树海)】中"
     is_found = next(((f"天赋「{name}」", phrase) for name, phrase in profile["talents"]
                      if re.search(is_theme_pattern, phrase)), None)
-    if not is_found:
-        for mod in profile["modules"]:
-            if mod["id"] == "base" or "特勤证章" in mod["name"] or "特限证章" in mod["name"]:
-                continue
-            mod_texts = [*mod["trait"], *mod["extra"],
-                         *(phrase for _, phrase in mod["talent"].values())]
-            hit = next((phrase for phrase in mod_texts if re.search(is_theme_pattern, phrase)), None)
-            if hit:
-                is_found = (f"常规模组「{mod['name']}」", hit)
-                break
     if is_found:
         add("talent:integrated_strategies", "天赋", "integrated_strategies",
-            "拥有集成战略模式专属的天赋或常规模组效果",
+            "自带特定集成战略主题的专属天赋（不含模组加成）",
             f"{is_found[0]}：{compact(is_found[1])}")
 
     # 技能触发与技力方式直接来自最高等级的结构化字段，不从描述猜测。
@@ -2243,6 +2264,8 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
                      "max_hp": "能提高其他干员的生命上限", "resist_status": "能使其他干员获得【抵抗】状态（缩短异常状态时间）"}[survival_code], effect[1])
     regen = next((found for source in all_sources if (found := own_regen([source]))
                   and regen_recipient_status(source[1]) is True), None)
+    if not regen:
+        regen = shared_talent_effect(profile, lambda text: bool(self_regen_source([("", text)])))
     if regen or audited.get("hunger_regen"):
         add("heal:hunger", "恢复", "regen", "能为无法被直接治疗的干员回复生命（缓回）",
             audited.get("hunger_regen") or f"{regen[0]}：{regen[1]}")
@@ -2272,6 +2295,10 @@ def facts_for(profile: dict, branch_rarities: dict[str, set[int]]) -> list[tuple
     elemental_heal = next(((source, phrase) for source, phrase in all_sources
                            if re.search(r"(?:友方|我方|其他).{0,45}(?:恢复|回复|治疗).{0,30}元素损伤|"
                                         r"(?:恢复|回复|治疗).{0,25}(?:友方|我方|其他).{0,30}元素损伤", phrase)), None)
+    if not elemental_heal:
+        elemental_heal = shared_talent_effect(
+            profile, lambda text: bool(re.search(r"(?:恢复|回复|治疗).{0,30}元素损伤", text))
+        )
     if elemental_heal:
         add("heal:elemental_loss", "恢复", "elemental_heal", "可以为友方回复元素损伤",
             f"{elemental_heal[0]}：{compact(elemental_heal[1])}")

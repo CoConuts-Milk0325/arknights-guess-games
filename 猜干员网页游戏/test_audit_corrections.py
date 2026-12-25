@@ -576,9 +576,11 @@ class CoreSemanticRepairTests(unittest.TestCase):
         self.assertIn("heal:direct_other", self.clues("桃金娘"))
         self.assertIn("heal:direct_other", self.clues("万顷"))
 
-    def test_myrtle_regen_has_no_healing_restricted_vanguard_recipient(self):
-        self.assertNotIn("heal:hunger", self.clues("桃金娘"))
-        for name in ("调香师", "浊心斯卡蒂", "歌蕾蒂娅", "暴雨"):
+    def test_scoped_regen_requires_healing_restricted_recipient(self):
+        for name in ("桃金娘", "歌蕾蒂娅"):
+            with self.subTest(name=name):
+                self.assertNotIn("heal:hunger", self.clues(name))
+        for name in ("调香师", "浊心斯卡蒂", "暴雨", "凯尔希·思衡托"):
             with self.subTest(name=name):
                 self.assertIn("heal:hunger", self.clues(name))
 
@@ -798,11 +800,11 @@ class CoreSemanticRepairTests(unittest.TestCase):
             self.assertIn("deploy:takeoff", self.clues(name))
         self.assertNotIn("deploy:takeoff", self.clues("艾丽妮"))
 
-        # 5. 集成战略模式专属天赋或常规模组效果（电弧须取常规模组而非特勤证章）
-        for name in ("海沫", "暮落", "凛视", "锡人", "电弧"):
+        # 5. 自带特定集成战略主题的专属天赋（不含任何模组加成，故排除电弧、机械师及 ISW-A 特限证章）
+        for name in ("海沫", "暮落", "凛视", "锡人"):
             self.assertIn("talent:integrated_strategies", self.clues(name))
-        self.assertIn("新起点", self.clues("电弧")["talent:integrated_strategies"])
-        self.assertNotIn("特勤证章", self.clues("电弧")["talent:integrated_strategies"])
+        for name in ("电弧", "机械师"):
+            self.assertNotIn("talent:integrated_strategies", self.clues(name))
 
         # 6. 新增 implies 互斥关系
         self.assertIn("damage:can:elemental", game.implied_fact_ids("damage:loss:凋亡"))
@@ -855,6 +857,22 @@ class CoreSemanticRepairTests(unittest.TestCase):
         for name in expected:
             with self.subTest(operator=name):
                 self.assertIn("attack:true_aoe", self.clues(name))
+
+    def test_shared_talent_elemental_heal_and_hunger_regen_include_yu(self):
+        clues = self.clues("余")
+        for fact_id in ("heal:elemental_loss", "heal:hunger"):
+            with self.subTest(fact_id=fact_id):
+                self.assertIn(fact_id, clues)
+                self.assertIn("灶里乾坤", clues[fact_id])
+                self.assertIn("闲云隐市", clues[fact_id])
+        # 仅自身回复/清除元素损伤的干员不应被计入友方元素损伤回复。
+        for name in ("海沫", "菲莱"):
+            with self.subTest(operator=name):
+                self.assertNotIn("heal:elemental_loss", self.clues(name))
+        # 森西（用户实测无法奶绝食）与予愿安洁莉娜（无常驻受治疗限制的起飞受众）排除出 heal:hunger。
+        for name in ("森西", "予愿安洁莉娜"):
+            with self.subTest(operator=name):
+                self.assertNotIn("heal:hunger", self.clues(name))
 
 
 if __name__ == "__main__":
