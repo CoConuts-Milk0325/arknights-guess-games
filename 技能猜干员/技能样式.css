@@ -695,6 +695,10 @@ a {
   border-color: var(--accent-line);
 }
 
+.result-card:focus {
+  outline: none;
+}
+
 .result-top {
   display: flex;
   align-items: center;
