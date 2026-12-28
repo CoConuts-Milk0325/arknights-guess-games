@@ -48,6 +48,8 @@
 !/portal/assets/voice.webp
 !/portal/assets/clues.webp
 !/portal/assets/grid.webp
+!/portal/assets/art.webp
+!/portal/assets/skill.webp
 !/九格填干员/
 !/九格填干员/首页.html
 !/九格填干员/九格样式.css
@@ -57,6 +59,25 @@
 !/九格填干员/九格数据.js
 !/九格填干员/干员搜索索引.js
 !/九格填干员/grid-engine.test.mjs
+!/立绘猜干员/
+!/立绘猜干员/首页.html
+!/立绘猜干员/立绘样式.css
+!/立绘猜干员/立绘引擎.js
+!/立绘猜干员/立绘交互.js
+!/立绘猜干员/生成立绘数据.mjs
+!/立绘猜干员/立绘数据.js
+!/立绘猜干员/干员搜索索引.js
+!/立绘猜干员/art-engine.test.mjs
+!/技能猜干员/
+!/技能猜干员/首页.html
+!/技能猜干员/技能样式.css
+!/技能猜干员/技能引擎.js
+!/技能猜干员/技能交互.js
+!/技能猜干员/skills.json
+!/技能猜干员/生成技能数据.mjs
+!/技能猜干员/技能数据.js
+!/技能猜干员/干员搜索索引.js
+!/技能猜干员/skill-engine.test.mjs
 
 # 统一维护：语音目录是普通源码，不再是子模块
 !/voice-guess-arknights/**
@@ -64,6 +85,8 @@
 !/package-lock.json
 !/docs/
 !/docs/**
+!/工具脚本/
+!/工具脚本/同步R2图片资源.py
 
 # 本地配置、依赖、缓存和构建产物不提交
 **/node_modules/

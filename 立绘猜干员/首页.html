@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6F7F8">
+  <meta name="description" content="立绘猜干员：从干员立绘的局部放大画面开始猜干员，每次猜错逐步扩大视野并解锁线索提示。">
+  <title>立绘猜干员</title>
+  <link rel="preconnect" href="https://assets.coconutsmilk.top" crossorigin>
+  <script>
+    try {
+      var t = localStorage.getItem("ri-terminal-theme");
+      if (t === "dark" || t === "light") {
+        document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="color-scheme"]').content = t;
+        document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#101318" : "#F6F7F8";
+      }
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="立绘样式.css">
+  <script src="/shared/theme.js" defer></script>
+  <script src="立绘数据.js" defer></script>
+  <script src="干员搜索索引.js" defer></script>
+  <script src="立绘引擎.js" defer></script>
+  <script src="立绘交互.js" defer></script>
+</head>
+<body>
+  <div class="page-shell" id="page-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a class="home-link" href="/" aria-label="返回总站首页">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+            </svg>
+            <span>首页</span>
+          </a>
+          <span class="topbar-sep" aria-hidden="true"></span>
+          <a class="brand" href="首页.html" aria-label="立绘猜干员首页">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+                <path d="M20 8V6a2 2 0 0 0-2-2h-2"/>
+                <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
+                <path d="M20 16v2a2 2 0 0 1-2 2h-2"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </span>
+            <span class="brand-name">立绘猜干员</span>
+          </a>
+        </div>
+        <div class="topbar-right">
+          <span class="data-status" id="data-status">正在加载…</span>
+          <button class="text-button" id="rules-button" type="button">规则说明</button>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深色模式"></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="control-strip">
+      <div class="control-strip-inner">
+        <details class="settings-panel" id="settings-panel">
+          <summary>
+            <strong>题目设置</strong>
+            <span id="settings-summary">全部星级 · 含时装 · 6 次机会</span>
+            <span class="pool-count" id="pool-count"></span>
+          </summary>
+          <div class="settings-grid">
+            <div class="setting-block setting-block-wide">
+              <div class="setting-label-row">
+                <span class="setting-label">星级筛选</span>
+                <div class="preset-group">
+                  <button class="preset-button" id="preset-all" type="button">全部</button>
+                  <button class="preset-button" id="preset-five-plus" type="button">5★+</button>
+                  <button class="preset-button" id="preset-six" type="button">仅 6★</button>
+                </div>
+              </div>
+              <div class="rarity-filter" id="rarity-filter" role="group" aria-label="参与出题的星级"></div>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-label-row">
+                <label class="setting-label" for="max-guesses-range">最大猜测次数</label>
+                <span class="setting-value" id="max-guesses-value">6 次</span>
+              </div>
+              <input id="max-guesses-range" class="range-input" type="range" min="3" max="15" value="6">
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-label-row">
+                <label class="setting-label" for="hint-interval-range">提示间隔</label>
+                <span class="setting-value" id="hint-interval-value">每错 3 次</span>
+              </div>
+              <input id="hint-interval-range" class="range-input" type="range" min="1" max="5" value="3">
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-label-row">
+                <span class="setting-label">时装立绘</span>
+              </div>
+              <div class="segmented" role="group" aria-label="是否包含时装立绘">
+                <button class="seg-button" id="skins-on" type="button" aria-pressed="true">包含时装</button>
+                <button class="seg-button" id="skins-off" type="button" aria-pressed="false">仅精一/精二</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <main class="main-wrap">
+      <section class="status-bar" aria-label="当前对局状态">
+        <div class="status-metrics">
+          <span class="metric-pill is-accent">已猜 <strong id="attempts-text">0 / 6</strong></span>
+          <span class="metric-pill" id="zoom-pill">视野 <strong id="zoom-text">8× 局部</strong></span>
+        </div>
+        <div class="status-actions">
+          <button class="secondary-button" id="next-round-button" type="button">换一题</button>
+          <button class="secondary-button danger-ghost" id="give-up-button" type="button">放弃本题</button>
+        </div>
+      </section>
+
+      <p class="notice-banner" id="notice-banner" role="status" aria-live="polite" hidden></p>
+
+      <div class="workspace">
+        <section class="stage-card" aria-label="立绘观察区">
+          <div class="stage-head">
+            <span class="stage-title" id="stage-title">局部立绘</span>
+            <span class="stage-badge" id="art-source-badge" hidden></span>
+          </div>
+          <div class="canvas-frame" id="canvas-frame">
+            <canvas id="art-canvas" class="art-canvas" aria-label="局部放大的干员立绘"></canvas>
+            <img id="full-art-image" class="full-art-image" crossorigin="anonymous" alt="" hidden>
+            <div class="stage-overlay" id="stage-loading">
+              <div class="spinner" aria-hidden="true"></div>
+              <p class="overlay-text" id="loading-text">正在加载立绘…</p>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" id="loading-progress" style="width: 15%"></div>
+              </div>
+            </div>
+            <div class="stage-overlay is-error" id="stage-error" hidden>
+              <p class="overlay-text" id="error-text">立绘加载失败，可能是网络波动。</p>
+              <div class="overlay-actions">
+                <button class="secondary-button" id="retry-image-button" type="button">重试加载</button>
+                <button class="primary-button" id="skip-image-button" type="button">换一题</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="side-column">
+          <section class="card result-card" id="result-card" aria-label="本局结算" hidden>
+            <div class="result-top">
+              <span class="result-badge" id="result-badge">猜中了</span>
+              <span class="result-step" id="result-step"></span>
+            </div>
+            <div class="result-operator">
+              <img id="result-avatar" class="result-avatar" alt="" width="68" height="68">
+              <div class="result-info">
+                <h1 id="result-name"></h1>
+                <p class="result-meta" id="result-meta"></p>
+                <p class="result-art-label" id="result-art-label"></p>
+              </div>
+            </div>
+            <div class="result-actions">
+              <a class="secondary-button" id="archive-link" href="#" hidden>查看干员档案 ↗</a>
+              <button class="primary-button" id="play-again-button" type="button">下一题 <span aria-hidden="true">→</span></button>
+            </div>
+          </section>
+
+          <section class="card answer-card" id="answer-card" aria-label="作答区">
+            <div class="card-head">
+              <h2>你认为是哪位干员？</h2>
+              <p>支持本名、外号、全拼或首字母检索。</p>
+            </div>
+            <div class="search-wrap">
+              <input
+                id="operator-search"
+                type="search"
+                autocomplete="off"
+                placeholder="搜干员名 / 外号 / 拼音（如 42 / 银老板 / yh）"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="suggestions"
+                aria-expanded="false"
+                aria-label="搜索干员"
+              >
+              <div class="suggestions" id="suggestions" role="listbox" hidden></div>
+            </div>
+            <p class="feedback" id="feedback" role="status" aria-live="polite" hidden></p>
+          </section>
+
+          <section class="card hints-card" id="hints-card" aria-label="线索提示">
+            <div class="card-head-inline">
+              <h2>线索提示</h2>
+              <span class="count-badge" id="hints-count">0 / 5</span>
+            </div>
+            <p class="hints-placeholder" id="hints-placeholder">每猜错 3 次自动解锁一条档案线索。</p>
+            <div class="hints-grid" id="hints-grid" hidden></div>
+          </section>
+
+          <section class="card guesses-card" aria-label="已猜干员">
+            <div class="card-head-inline">
+              <h2>已猜记录</h2>
+              <span class="count-badge is-muted" id="guesses-count">0</span>
+            </div>
+            <p class="empty-hint" id="guesses-empty">还没有提交猜测。</p>
+            <div class="guess-list" id="guess-list" hidden></div>
+          </section>
+        </div>
+      </div>
+
+      <details class="recent-answers">
+        <summary>最近五题</summary>
+        <div class="recent-answers-body">
+          <p class="empty-hint" id="recent-empty">还没有已结束的题目。</p>
+          <ol class="recent-list" id="recent-list" hidden></ol>
+        </div>
+      </details>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-records">
+          <span id="record-summary">已完成 0 局 · 猜中 0 局</span>
+          <button class="text-button" id="clear-record-button" type="button">清除记录</button>
+          <span class="source-credit">立绘与头像整理自 <a href="https://prts.wiki" target="_blank" rel="noopener noreferrer">prts.wiki</a> · 本站 R2 镜像</span>
+        </div>
+        <nav class="footer-links" aria-label="创作者链接">
+          <a href="https://space.bilibili.com/389249150" target="_blank" rel="noopener noreferrer">B站</a>
+          <a href="https://www.douyin.com/user/MS4wLjABAAAA10EENdMMtzEytWZPzF2JCIGRJuP30J1V7nXfERlqHH4" target="_blank" rel="noopener noreferrer">抖音</a>
+          <a href="https://github.com/CoConuts-Milk0325/arknights-guess-games" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="rules-title">立绘猜干员规则</h2>
+        <button class="icon-close" type="button" data-close-modal="rules-modal" aria-label="关闭规则说明">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <ul class="rules-list">
+          <li><strong>局部放大机制</strong>：每局随机抽取一名干员的一张立绘，并在非透明区域随机取点作为视口中心，开局以 <strong>8×</strong> 放大呈现。</li>
+          <li><strong>视野逐步扩大</strong>：每次猜错倍率下降 2×（<code>8× → 6× → 4× → 2× → 1×</code>），猜中、用尽次数或放弃后立即显示完整原图并揭晓立绘来源。</li>
+          <li><strong>立绘抽选权重</strong>：精一立绘权重 1，精二立绘与时装立绘权重 3；可在顶部「题目设置」中关闭时装立绘。</li>
+          <li><strong>档案线索提示</strong>：按设置的提示间隔（默认每错 3 次），依次解锁 <strong>职业 → 星级 → 性别 → 种族 → 出身地</strong>。</li>
+          <li><strong>检索与调试</strong>：支持干员本名、外号、全拼和拼音首字母检索；支持 URL 参数 <code>?target=干员名</code> 定向指定题目。</li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <button class="primary-button" type="button" data-close-modal="rules-modal">开始猜图</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

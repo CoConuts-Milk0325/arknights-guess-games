@@ -57,6 +57,10 @@ export async function generateOperatorSearchIndex() {
   await writeFile(join(root, '猜干员网页游戏', '干员搜索索引.js'), browserIndex);
   await mkdir(join(root, '九格填干员'), { recursive: true });
   await writeFile(join(root, '九格填干员', '干员搜索索引.js'), browserIndex);
+  await mkdir(join(root, '立绘猜干员'), { recursive: true });
+  await writeFile(join(root, '立绘猜干员', '干员搜索索引.js'), browserIndex);
+  await mkdir(join(root, '技能猜干员'), { recursive: true });
+  await writeFile(join(root, '技能猜干员', '干员搜索索引.js'), browserIndex);
   await writeFile(join(root, 'voice-guess-arknights', 'src', 'operatorSearchIndex.json'), `${serialized}\n`);
   console.log(`干员搜索索引已生成：${Object.keys(index).length} 个名字，${Object.values(index).filter(entry => entry.aliases.length).length} 个名字有外号。`);
 }

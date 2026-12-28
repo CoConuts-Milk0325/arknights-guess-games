@@ -522,6 +522,19 @@ test('an exhausted exclusion pool never repeats an operator', () => {
   assert.equal(selectRandomOperator([{ name: 'A' }], null, ['A']), null)
 })
 
+test('avatar sources prefer R2 WebP and provide PRTS fallback', () => {
+  const sixStar = engine.getAvatarSources({ name: '能天使', rarity: '5' })
+  assert.match(sixStar.primary, /^https:\/\/assets\.coconutsmilk\.top\/avatar\/[0-9a-f]{32}\.webp$/)
+  assert.match(sixStar.fallback, /^https:\/\/media\.prts\.wiki\/[0-9a-f]\/[0-9a-f]{2}\/.*_2\.png$/)
+  assert.equal(engine.getAvatarUrl({ name: '能天使', rarity: '5' }), sixStar.primary)
+  assert.equal(engine.getPrtsAvatarUrl({ name: '能天使', rarity: '5' }), sixStar.fallback)
+
+  const threeStar = engine.getAvatarSources({ name: '克洛丝', rarity: '2' })
+  assert.match(threeStar.primary, /^https:\/\/assets\.coconutsmilk\.top\/avatar\/[0-9a-f]{32}\.webp$/)
+  assert.match(threeStar.fallback, /^https:\/\/media\.prts\.wiki\/[0-9a-f]\/[0-9a-f]{2}\/.*\.png$/)
+  assert.ok(!threeStar.fallback.endsWith('_2.png'))
+})
+
 test('Worker cache misses return proxied audio with CORS and cache it', async t => {
   let saved
   t.mock.method(globalThis, 'fetch', async () => new Response('audio bytes', { headers: { 'Content-Type': 'audio/wav' } }))

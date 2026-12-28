@@ -45,6 +45,24 @@
   --grid-soft: rgba(15, 118, 110, 0.09);
   --grid-line: rgba(15, 118, 110, 0.34);
 
+  /* 立绘模块语义色（沉稳曜紫，浅色满足 6.7:1 AA 对比度） */
+  --art: #6D28D9;
+  --art-hover: #5B21B6;
+  --art-solid: #6D28D9;
+  --art-solid-hover: #5B21B6;
+  --art-on-solid: #FFFFFF;
+  --art-soft: rgba(109, 40, 217, 0.09);
+  --art-line: rgba(109, 40, 217, 0.34);
+
+  /* 技能模块语义色（充能青柠绿，浅色满足 5.1:1 AA 对比度，与红/蓝/青/紫充分区分） */
+  --skill: #4D7C0F;
+  --skill-hover: #3F6212;
+  --skill-solid: #4D7C0F;
+  --skill-solid-hover: #3F6212;
+  --skill-on-solid: #FFFFFF;
+  --skill-soft: rgba(77, 124, 15, 0.09);
+  --skill-line: rgba(77, 124, 15, 0.34);
+
   /* 状态色 */
   --ok: #15803D;
   --ok-soft: rgba(21, 128, 61, 0.10);
@@ -122,6 +140,22 @@
   --grid-on-solid: #042F2E;
   --grid-soft: rgba(45, 212, 191, 0.13);
   --grid-line: rgba(45, 212, 191, 0.38);
+
+  --art: #A78BFA;
+  --art-hover: #C4B5FD;
+  --art-solid: #A78BFA;
+  --art-solid-hover: #C4B5FD;
+  --art-on-solid: #1E103C;
+  --art-soft: rgba(167, 139, 250, 0.14);
+  --art-line: rgba(167, 139, 250, 0.38);
+
+  --skill: #A3E635;
+  --skill-hover: #BEF264;
+  --skill-solid: #A3E635;
+  --skill-solid-hover: #BEF264;
+  --skill-on-solid: #1A2E05;
+  --skill-soft: rgba(163, 230, 53, 0.14);
+  --skill-line: rgba(163, 230, 53, 0.38);
 
   --ok: #4ADE80;
   --ok-soft: rgba(74, 222, 128, 0.13);

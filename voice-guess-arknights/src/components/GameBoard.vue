@@ -212,7 +212,7 @@
 import { ref, reactive, computed, onMounted, watch, nextTick } from 'vue'
 import { loadOperators, searchOperators } from '../logic/operatorSearch.js'
 import { getCached, setCache } from '../cache.js'
-import { selectRandomOperator, getVoiceClips, generateChoices, getAvatarUrl } from '../logic/gameEngine.js'
+import { selectRandomOperator, getVoiceClips, generateChoices, getAvatarSources } from '../logic/gameEngine.js'
 import { createChallenge, recordQuestion, generateSummary } from '../logic/challenge.js'
 import { buildVoiceUrl, preloadAudio } from '../logic/audioLoader.js'
 import { VOICE_TYPES } from '../utils/constants.js'
@@ -636,6 +636,7 @@ function finishQuestion(correct, guessed) {
   showResult.value = true
   if (inChallenge.value) {
     const timeUsed = Math.round((Date.now() - questionStartTime.value) / 1000)
+    const avatar = getAvatarSources(currentQuestion.value.operator)
     challenge.value = recordQuestion(challenge.value, {
       operatorName: currentQuestion.value.operator.name,
       guessed,
@@ -644,7 +645,8 @@ function finishQuestion(correct, guessed) {
       language: currentClip.value?.language || '中文',
       timeUsed: `${timeUsed}s`,
       isChoiceMode: settings.inputMode === 'choice',
-      avatarUrl: getAvatarUrl(currentQuestion.value.operator)
+      avatarUrl: avatar.primary,
+      avatarFallbackUrl: avatar.fallback
     })
   }
 }

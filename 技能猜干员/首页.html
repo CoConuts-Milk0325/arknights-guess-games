@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6F7F8">
+  <meta name="description" content="技能猜干员：根据明日方舟干员的专属技能图标猜出所属干员，支持星级筛选、外号拼音检索与渐进线索提示。">
+  <title>技能猜干员</title>
+  <link rel="preconnect" href="https://assets.coconutsmilk.top" crossorigin>
+  <script>
+    try {
+      var t = localStorage.getItem("ri-terminal-theme");
+      if (t === "dark" || t === "light") {
+        document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="color-scheme"]').content = t;
+        document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#101318" : "#F6F7F8";
+      }
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="技能样式.css">
+  <script src="/shared/theme.js" defer></script>
+  <script src="技能数据.js" defer></script>
+  <script src="干员搜索索引.js" defer></script>
+  <script src="技能引擎.js" defer></script>
+  <script src="技能交互.js" defer></script>
+</head>
+<body>
+  <div class="page-shell" id="page-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a class="home-link" href="/" aria-label="返回总站首页">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+            </svg>
+            <span>首页</span>
+          </a>
+          <span class="topbar-sep" aria-hidden="true"></span>
+          <a class="brand" href="首页.html" aria-label="技能猜干员首页">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </span>
+            <span class="brand-name">技能猜干员</span>
+          </a>
+        </div>
+        <div class="topbar-right">
+          <span class="data-status" id="data-status">正在加载…</span>
+          <button class="text-button" id="rules-button" type="button">规则说明</button>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深色模式"></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="control-strip">
+      <div class="control-strip-inner">
+        <details class="settings-panel" id="settings-panel">
+          <summary>
+            <strong>题目设置</strong>
+            <span id="settings-summary">全部星级 · 6 次机会</span>
+            <span class="pool-count" id="pool-count"></span>
+          </summary>
+          <div class="settings-grid">
+            <div class="setting-block setting-block-wide">
+              <div class="setting-label-row">
+                <span class="setting-label">星级筛选</span>
+                <div class="preset-group">
+                  <button class="preset-button" id="preset-all" type="button">全部</button>
+                  <button class="preset-button" id="preset-five-plus" type="button">5★+</button>
+                  <button class="preset-button" id="preset-six" type="button">仅 6★</button>
+                </div>
+              </div>
+              <div class="rarity-filter" id="rarity-filter" role="group" aria-label="参与出题的星级"></div>
+              <p class="setting-hint">仅收录拥有专属技能图标的干员（不含 1★/2★ 及仅含通用技能的干员）。</p>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-label-row">
+                <label class="setting-label" for="max-guesses-range">最大猜测次数</label>
+                <span class="setting-value" id="max-guesses-value">6 次</span>
+              </div>
+              <input id="max-guesses-range" class="range-input" type="range" min="3" max="15" value="6">
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-label-row">
+                <label class="setting-label" for="hint-interval-range">提示间隔</label>
+                <span class="setting-value" id="hint-interval-value">每错 3 次</span>
+              </div>
+              <input id="hint-interval-range" class="range-input" type="range" min="1" max="5" value="3">
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <main class="main-wrap">
+      <section class="status-bar" aria-label="当前对局状态">
+        <div class="status-metrics">
+          <span class="metric-pill is-accent">已猜 <strong id="attempts-text">0 / 6</strong></span>
+          <span class="metric-pill">可出题 <strong id="eligible-text">0 名</strong></span>
+        </div>
+        <div class="status-actions">
+          <button class="secondary-button" id="next-round-button" type="button">换一题</button>
+          <button class="secondary-button danger-ghost" id="give-up-button" type="button">放弃本题</button>
+        </div>
+      </section>
+
+      <p class="notice-banner" id="notice-banner" role="status" aria-live="polite" hidden></p>
+
+      <div class="workspace">
+        <section class="stage-card" aria-label="技能图标展示区">
+          <div class="stage-head">
+            <span class="stage-title">专属技能图标</span>
+            <span class="stage-badge" id="skill-slot-badge" hidden></span>
+          </div>
+          <div class="icon-stage" id="icon-stage">
+            <div class="icon-plinth">
+              <img id="skill-icon-image" class="skill-icon-image" alt="待猜干员的技能图标" width="128" height="128" hidden>
+            </div>
+            <div class="skill-reveal" id="skill-reveal" hidden>
+              <span class="skill-reveal-slot" id="skill-reveal-slot"></span>
+              <strong class="skill-reveal-name" id="skill-reveal-name"></strong>
+            </div>
+            <div class="stage-overlay" id="stage-loading">
+              <div class="spinner" aria-hidden="true"></div>
+              <p class="overlay-text">正在加载技能图标…</p>
+            </div>
+            <div class="stage-overlay is-error" id="stage-error" hidden>
+              <p class="overlay-text" id="error-text">技能图标加载失败，可能是网络波动。</p>
+              <div class="overlay-actions">
+                <button class="secondary-button" id="retry-image-button" type="button">重试加载</button>
+                <button class="primary-button" id="skip-image-button" type="button">换一题</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="side-column">
+          <section class="card result-card" id="result-card" aria-label="本局结算" hidden>
+            <div class="result-top">
+              <span class="result-badge" id="result-badge">猜中了</span>
+              <span class="result-step" id="result-step"></span>
+            </div>
+            <div class="result-operator">
+              <img id="result-avatar" class="result-avatar" alt="" width="68" height="68">
+              <div class="result-info">
+                <h1 id="result-name"></h1>
+                <p class="result-meta" id="result-meta"></p>
+                <p class="result-skill-label" id="result-skill-label"></p>
+              </div>
+            </div>
+            <div class="result-actions">
+              <a class="secondary-button" id="archive-link" href="#" hidden>查看干员档案 ↗</a>
+              <button class="primary-button" id="play-again-button" type="button">下一题 <span aria-hidden="true">→</span></button>
+            </div>
+          </section>
+
+          <section class="card answer-card" id="answer-card" aria-label="作答区">
+            <div class="card-head">
+              <h2>这是哪位干员的技能？</h2>
+              <p>请输入干员本名、外号、全拼或首字母。</p>
+            </div>
+            <div class="search-wrap">
+              <input
+                id="operator-search"
+                type="search"
+                autocomplete="off"
+                placeholder="搜干员名 / 外号 / 拼音（如 42 / 银老板 / yh）"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="suggestions"
+                aria-expanded="false"
+                aria-label="搜索干员"
+              >
+              <div class="suggestions" id="suggestions" role="listbox" hidden></div>
+            </div>
+            <p class="feedback" id="feedback" role="status" aria-live="polite" hidden></p>
+          </section>
+
+          <section class="card hints-card" id="hints-card" aria-label="线索提示">
+            <div class="card-head-inline">
+              <h2>线索提示</h2>
+              <span class="count-badge" id="hints-count">0 / 5</span>
+            </div>
+            <p class="hints-placeholder" id="hints-placeholder">每猜错 3 次自动解锁一条档案线索。</p>
+            <div class="hints-grid" id="hints-grid" hidden></div>
+          </section>
+
+          <section class="card guesses-card" aria-label="已猜干员">
+            <div class="card-head-inline">
+              <h2>已猜记录</h2>
+              <span class="count-badge is-muted" id="guesses-count">0</span>
+            </div>
+            <p class="empty-hint" id="guesses-empty">还没有提交猜测。</p>
+            <div class="guess-list" id="guess-list" hidden></div>
+          </section>
+        </div>
+      </div>
+
+      <details class="recent-answers">
+        <summary>最近五题</summary>
+        <div class="recent-answers-body">
+          <p class="empty-hint" id="recent-empty">还没有已结束的题目。</p>
+          <ol class="recent-list" id="recent-list" hidden></ol>
+        </div>
+      </details>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-records">
+          <span id="record-summary">已完成 0 局 · 猜中 0 局</span>
+          <button class="text-button" id="clear-record-button" type="button">清除记录</button>
+          <span class="source-credit">图标与头像整理自 <a href="https://prts.wiki" target="_blank" rel="noopener noreferrer">prts.wiki</a> · 本站 R2 镜像</span>
+        </div>
+        <nav class="footer-links" aria-label="创作者链接">
+          <a href="https://space.bilibili.com/389249150" target="_blank" rel="noopener noreferrer">B站</a>
+          <a href="https://www.douyin.com/user/MS4wLjABAAAA10EENdMMtzEytWZPzF2JCIGRJuP30J1V7nXfERlqHH4" target="_blank" rel="noopener noreferrer">抖音</a>
+          <a href="https://github.com/CoConuts-Milk0325/arknights-guess-games" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="rules-title">技能猜干员规则</h2>
+        <button class="icon-close" type="button" data-close-modal="rules-modal" aria-label="关闭规则说明">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <ul class="rules-list">
+          <li><strong>看图标猜干员</strong>：每局随机抽取一名干员的一个专属主动技能图标，玩家需输入该技能所属的干员名称作答。</li>
+          <li><strong>专属技能题库</strong>：已排除所有通用技能图标（如攻击力强化、防御力强化等），避免图标撞车；每题答案唯一对应目标干员。</li>
+          <li><strong>档案线索提示</strong>：按设置的提示间隔（默认每错 3 次），依次解锁 <strong>职业 → 星级 → 性别 → 种族 → 出身地</strong>。</li>
+          <li><strong>结算核对</strong>：猜中、用尽次数或放弃后立即揭晓技能槽位、完整技能名称、干员头像，并可直接跳转本地干员档案核对。</li>
+          <li><strong>检索与调试</strong>：支持干员本名、外号、全拼和拼音首字母检索；支持 URL 参数 <code>?target=干员名</code> 定向指定题目。</li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <button class="primary-button" type="button" data-close-modal="rules-modal">开始猜技能</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

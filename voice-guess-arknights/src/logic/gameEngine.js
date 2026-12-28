@@ -1,14 +1,36 @@
 import MD5 from 'md5'
 
-export function getAvatarUrl(operator) {
+export const R2_MEDIA_ENDPOINT = 'https://assets.coconutsmilk.top'
+export const PRTS_MEDIA_ENDPOINT = 'https://media.prts.wiki'
+
+export function getAvatarFilename(operator) {
   const name = operator?.name
   const rarity = operator?.rarity
   if (!name) return ''
-  const filename = parseInt(rarity) >= 3
+  return parseInt(rarity) >= 3
     ? `头像_${name}_2.png`
     : `头像_${name}.png`
+}
+
+export function getPrtsAvatarUrl(operator) {
+  const filename = getAvatarFilename(operator)
+  if (!filename) return ''
   const md5 = MD5(filename)
-  return `https://media.prts.wiki/${md5[0]}/${md5.slice(0, 2)}/${filename}`
+  return `${PRTS_MEDIA_ENDPOINT}/${md5[0]}/${md5.slice(0, 2)}/${encodeURIComponent(filename)}`
+}
+
+export function getAvatarSources(operator) {
+  const filename = getAvatarFilename(operator)
+  if (!filename) return { primary: '', fallback: '' }
+  const md5 = MD5(filename)
+  return {
+    primary: `${R2_MEDIA_ENDPOINT}/avatar/${md5}.webp`,
+    fallback: `${PRTS_MEDIA_ENDPOINT}/${md5[0]}/${md5.slice(0, 2)}/${encodeURIComponent(filename)}`
+  }
+}
+
+export function getAvatarUrl(operator) {
+  return getAvatarSources(operator).primary
 }
 
 export function selectRandomOperator(operators, lastName = null, exclude = []) {

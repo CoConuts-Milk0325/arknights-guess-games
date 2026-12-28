@@ -3,7 +3,12 @@
     <div v-for="(item, index) in history" :key="index" class="history-row" :class="item.correct ? 'correct' : 'wrong'">
       <div class="row-index">{{ index + 1 }}</div>
       <div class="row-avatar">
-        <img v-if="item.avatarUrl" :src="item.avatarUrl" :alt="item.operatorName" @error="$event.target.style.display='none'" />
+        <img
+          v-if="item.avatarUrl"
+          :src="item.avatarUrl"
+          :alt="item.operatorName"
+          @error="onAvatarError($event, item)"
+        />
       </div>
       <div class="row-info">
         <div class="row-name">
@@ -26,6 +31,17 @@
 defineProps({
   history: { type: Array, default: () => [] }
 })
+
+function onAvatarError(event, item) {
+  const img = event.target
+  if (!img) return
+  if (img.dataset.fallbackApplied !== '1' && item?.avatarFallbackUrl && img.src !== item.avatarFallbackUrl) {
+    img.dataset.fallbackApplied = '1'
+    img.src = item.avatarFallbackUrl
+    return
+  }
+  img.style.display = 'none'
+}
 </script>
 
 <style scoped>

@@ -21,9 +21,10 @@
       <div class="op-avatar">
         <img
           v-if="avatarUrl"
+          :key="operator.name"
           :src="avatarUrl"
           :alt="operator.name"
-          @error="avatarError = true"
+          @error="onAvatarError"
         />
         <span v-else class="avatar-placeholder">?</span>
       </div>
@@ -47,8 +48,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { getAvatarUrl } from '../logic/gameEngine.js'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { getAvatarSources } from '../logic/gameEngine.js'
 
 const props = defineProps({
   operator: { type: Object, required: true },
@@ -59,8 +60,20 @@ const props = defineProps({
 
 const emit = defineEmits(['next'])
 
-const avatarError = ref(false)
+const avatarStage = ref('primary')
 const mountedAt = ref(0)
+
+watch(() => props.operator?.name, () => {
+  avatarStage.value = 'primary'
+})
+
+function onAvatarError() {
+  if (avatarStage.value === 'primary' && avatarSources.value.fallback) {
+    avatarStage.value = 'fallback'
+    return
+  }
+  avatarStage.value = 'failed'
+}
 
 function onEnterKey(e) {
   if (e.key !== 'Enter' || e.repeat) return
@@ -85,9 +98,12 @@ const subTitle = computed(() => {
   return '下次再接再厉'
 })
 
+const avatarSources = computed(() => getAvatarSources(props.operator))
+
 const avatarUrl = computed(() => {
-  if (avatarError.value) return null
-  return getAvatarUrl(props.operator)
+  if (avatarStage.value === 'failed') return null
+  if (avatarStage.value === 'fallback') return avatarSources.value.fallback || null
+  return avatarSources.value.primary || avatarSources.value.fallback || null
 })
 </script>
 

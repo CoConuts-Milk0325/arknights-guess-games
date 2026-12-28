@@ -5,11 +5,15 @@ import { fileURLToPath } from 'node:url';
 import { generateRulePage } from './猜干员网页游戏/生成规则页.mjs';
 import { generateOperatorSearchIndex } from './生成干员搜索索引.mjs';
 import { generateGridData } from './九格填干员/生成九格数据.mjs';
+import { generateArtData } from './立绘猜干员/生成立绘数据.mjs';
+import { generateSkillData } from './技能猜干员/生成技能数据.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const output = join(root, 'dist');
 const game = join(root, '猜干员网页游戏');
 const grid = join(root, '九格填干员');
+const art = join(root, '立绘猜干员');
+const skill = join(root, '技能猜干员');
 const voice = join(root, 'voice-guess-arknights');
 const archive = join(root, '干员档案展示版');
 
@@ -23,11 +27,15 @@ const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 execFileSync(npm, ['ci'], { cwd: voice, stdio: 'inherit', shell: process.platform === 'win32' });
 await generateOperatorSearchIndex();
 await generateGridData();
+await generateArtData();
+await generateSkillData();
 execFileSync(npm, ['run', 'build', '--', '--base=/voice/'], { cwd: voice, stdio: 'inherit', shell: process.platform === 'win32' });
 
 await rm(output, { recursive: true, force: true });
 await mkdir(join(output, 'clues'), { recursive: true });
 await mkdir(join(output, 'grid'), { recursive: true });
+await mkdir(join(output, 'art'), { recursive: true });
+await mkdir(join(output, 'skill'), { recursive: true });
 await mkdir(join(output, 'shared'), { recursive: true });
 await mkdir(join(output, '干员档案展示版'), { recursive: true });
 
@@ -53,6 +61,22 @@ const gridHtml = (await readFile(join(grid, '首页.html'), 'utf8'))
 await writeFile(join(output, 'grid', 'index.html'), gridHtml);
 await writeFile(join(output, 'grid', '首页.html'), gridHtml);
 
+for (const name of ['立绘样式.css', '立绘引擎.js', '立绘交互.js', '立绘数据.js', '干员搜索索引.js']) {
+  await cp(join(art, name), join(output, 'art', name));
+}
+const artHtml = (await readFile(join(art, '首页.html'), 'utf8'))
+  .replace('<head>', '<head>\n  <base href="/art/">');
+await writeFile(join(output, 'art', 'index.html'), artHtml);
+await writeFile(join(output, 'art', '首页.html'), artHtml);
+
+for (const name of ['技能样式.css', '技能引擎.js', '技能交互.js', '技能数据.js', '干员搜索索引.js']) {
+  await cp(join(skill, name), join(output, 'skill', name));
+}
+const skillHtml = (await readFile(join(skill, '首页.html'), 'utf8'))
+  .replace('<head>', '<head>\n  <base href="/skill/">');
+await writeFile(join(output, 'skill', 'index.html'), skillHtml);
+await writeFile(join(output, 'skill', '首页.html'), skillHtml);
+
 await cp(join(voice, 'dist'), join(output, 'voice'), { recursive: true });
 const voiceIndex = join(output, 'voice', 'index.html');
 await writeFile(voiceIndex, (await readFile(voiceIndex, 'utf8'))
@@ -67,4 +91,4 @@ for (const name of ['干员档案', '非干员档案']) {
 }
 
 await writeFile(join(output, '首页.html'), '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/clues/"><title>正在前往猜干员</title></head><body><a href="/clues/">前往猜干员</a></body></html>');
-console.log('三玩法站点已生成至 dist/');
+console.log('五玩法站点已生成至 dist/');
