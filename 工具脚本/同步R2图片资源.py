@@ -9,7 +9,7 @@
    - 技能图标：skill/<md5>.webp
    - 头像：avatar/<md5>.webp
 3. 并发限速拉取 PRTS 原图（支持本地缓存与失败重试）→ Pillow 保留 Alpha 转 WebP：
-   - 立绘：最长边等比缩至 960px，WebP quality=78
+   - 立绘：最长边等比缩至 1200px，WebP quality=88
    - 技能图标 & 头像：保持原尺寸，WebP quality=92
 4. 枚举 R2 桶已有对象，仅增量上传缺失文件，并设置：
    - Content-Type: image/webp
@@ -597,8 +597,8 @@ def main() -> int:
     parser.add_argument("--download-workers", type=int, default=5, help="PRTS 下载并发数（建议 4~6）")
     parser.add_argument("--convert-workers", type=int, default=min(8, max(2, (os.cpu_count() or 4))), help="WebP 转码并发数")
     parser.add_argument("--upload-workers", type=int, default=12, help="R2 上传并发数")
-    parser.add_argument("--art-max-side", type=int, default=960, help="立绘最长边像素上限（默认 960）")
-    parser.add_argument("--art-quality", type=int, default=78, help="立绘 WebP 质量（默认 78）")
+    parser.add_argument("--art-max-side", type=int, default=1200, help="立绘最长边像素上限（默认 1200）")
+    parser.add_argument("--art-quality", type=int, default=88, help="立绘 WebP 质量（默认 88）")
     parser.add_argument("--icon-quality", type=int, default=92, help="技能图标/头像 WebP 质量（默认 92）")
     parser.add_argument("--prepare-only", action="store_true", help="仅执行下载和 WebP 转换，跳过 R2 上传")
     parser.add_argument("--upload-only", action="store_true", help="跳过下载和转换，仅将本地 WebP 增量上传至 R2")
