@@ -32,7 +32,6 @@
   const ALL_RARITIES = [1, 2, 3, 4, 5, 6];
   const PREFETCH_QUEUE_SIZE = 2;
   const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  const FINISHED_ENTER_GUARD_MS = 500;
 
   const allOperators = data.operators;
   const allSearchIndex = engine.buildSearchIndex(allOperators, window.OPERATOR_SEARCH_INDEX);
@@ -104,7 +103,6 @@
 
   let currentSuggestions = [];
   let highlightedIndex = -1;
-  let finishedAt = 0;
 
   function saveSettings() {
     try {
@@ -606,7 +604,6 @@
     renderResultCard();
     renderCanvas();
     closeSuggestions();
-    finishedAt = Date.now();
     if (!ui['result-card'].hidden) {
       ui['result-card'].focus({ preventScroll: true });
     }
@@ -895,7 +892,6 @@
     }
     if (event.key !== 'Enter' || event.repeat || !isFinished()) return;
     if (!ui['rules-modal'].hidden) return;
-    if (Date.now() - finishedAt < FINISHED_ENTER_GUARD_MS) return;
     const target = event.target;
     if (target && typeof target.closest === 'function'
       && target.closest('button, a, input, textarea, select, [contenteditable="true"]')) return;
