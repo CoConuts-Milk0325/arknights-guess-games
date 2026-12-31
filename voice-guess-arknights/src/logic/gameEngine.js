@@ -33,6 +33,38 @@ export function getAvatarUrl(operator) {
   return getAvatarSources(operator).primary
 }
 
+const AVATAR_PRELOAD_CACHE_LIMIT = 16
+const preloadedAvatarCache = new Map()
+
+export function preloadAvatar(operator) {
+  if (typeof Image === 'undefined' || !operator?.name) return
+  const { primary, fallback } = getAvatarSources(operator)
+  const cacheKey = primary || fallback
+  if (!cacheKey || preloadedAvatarCache.has(cacheKey)) return
+
+  const img = new Image()
+  img.decoding = 'async'
+  if (primary) {
+    img.onerror = () => {
+      img.onerror = null
+      if (!fallback || img.src === fallback) return
+      img.crossOrigin = null
+      if (typeof img.removeAttribute === 'function') img.removeAttribute('crossorigin')
+      img.src = fallback
+    }
+    img.crossOrigin = 'anonymous'
+    img.src = primary
+  } else {
+    img.src = fallback
+  }
+
+  preloadedAvatarCache.set(cacheKey, img)
+  if (preloadedAvatarCache.size > AVATAR_PRELOAD_CACHE_LIMIT) {
+    const oldestKey = preloadedAvatarCache.keys().next().value
+    preloadedAvatarCache.delete(oldestKey)
+  }
+}
+
 export function selectRandomOperator(operators, lastName = null, exclude = []) {
   if (!operators.length) return null
 

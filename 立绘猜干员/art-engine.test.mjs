@@ -85,12 +85,24 @@ test('R2 主地址与 PRTS 兜底地址构造正确（覆盖立绘与头像）',
     ],
   );
 
-  // 验证头像 onerror 自动从 R2 回退至 PRTS，且二次失败后停止循环
-  const fakeImg = { src: '', dataset: {}, onerror: null };
+  // 验证头像主源使用 anonymous CORS 复用连接池，onerror 回退 PRTS 时清除 crossOrigin 且二次失败不死循环
+  let removedCrossOrigin = false;
+  const fakeImg = {
+    src: '',
+    crossOrigin: null,
+    dataset: {},
+    onerror: null,
+    removeAttribute(attr) {
+      if (attr === 'crossorigin') removedCrossOrigin = true;
+    },
+  };
   engine.applyImageWithFallback(fakeImg, highSources);
   assert.equal(fakeImg.src, highSources.primary);
+  assert.equal(fakeImg.crossOrigin, 'anonymous');
   fakeImg.onerror();
   assert.equal(fakeImg.src, highSources.fallback);
+  assert.equal(fakeImg.crossOrigin, null);
+  assert.equal(removedCrossOrigin, true);
   assert.equal(fakeImg.dataset.fallbackApplied, '1');
   fakeImg.onerror();
   assert.equal(fakeImg.onerror, null);

@@ -31,7 +31,9 @@
   const RECORD_KEY = 'art-guess-record-v1';
   const ALL_RARITIES = [1, 2, 3, 4, 5, 6];
   const PREFETCH_QUEUE_SIZE = 2;
+  const AVATAR_PRELOAD_CACHE_LIMIT = 16;
   const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  const preloadedAvatarCache = new Map();
 
   const allOperators = data.operators;
   const allSearchIndex = engine.buildSearchIndex(allOperators, window.OPERATOR_SEARCH_INDEX);
@@ -207,6 +209,21 @@
 
   function setImageWithFallback(imgEl, sources) {
     engine.applyImageWithFallback(imgEl, sources);
+  }
+
+  function preloadOperatorAvatar(operator) {
+    if (!operator || !operator.name) return;
+    const sources = engine.getAvatarImageSources(operator.name, operator.rarity);
+    const cacheKey = sources.primary || sources.fallback;
+    if (!cacheKey || preloadedAvatarCache.has(cacheKey)) return;
+    const img = new Image();
+    img.decoding = 'async';
+    engine.applyImageWithFallback(img, sources);
+    preloadedAvatarCache.set(cacheKey, img);
+    if (preloadedAvatarCache.size > AVATAR_PRELOAD_CACHE_LIMIT) {
+      const oldestKey = preloadedAvatarCache.keys().next().value;
+      preloadedAvatarCache.delete(oldestKey);
+    }
   }
 
   function getPoolSignature() {
@@ -503,6 +520,7 @@
           return;
         }
         const result = await loadArtWithFallback(nextArt.filename).catch(() => null);
+        if (epoch === prefetchEpoch) preloadOperatorAvatar(nextOp);
         resolveItem(result);
       });
     }
@@ -524,6 +542,7 @@
       return;
     }
 
+    preloadOperatorAvatar(targetOperator);
     ui['full-art-image'].alt = `${targetOperator.name} ${selectedArt.label}`;
 
     let loaded = null;

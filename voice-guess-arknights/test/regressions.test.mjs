@@ -535,6 +535,40 @@ test('avatar sources prefer R2 WebP and provide PRTS fallback', () => {
   assert.ok(!threeStar.fallback.endsWith('_2.png'))
 })
 
+test('preloadAvatar uses anonymous CORS for R2 and clears it on PRTS fallback', t => {
+  const created = []
+  const previousImage = globalThis.Image
+  t.after(() => {
+    if (previousImage === undefined) delete globalThis.Image
+    else globalThis.Image = previousImage
+  })
+  globalThis.Image = class FakeImage {
+    constructor() {
+      this.crossOrigin = null
+      this.src = ''
+      this.removed = []
+      created.push(this)
+    }
+    removeAttribute(name) {
+      this.removed.push(name)
+    }
+  }
+
+  const op = { name: '能天使', rarity: '5' }
+  const sources = engine.getAvatarSources(op)
+  engine.preloadAvatar(op)
+  engine.preloadAvatar(op) // cached, should not spawn a second Image
+  assert.equal(created.length, 1)
+  assert.equal(created[0].crossOrigin, 'anonymous')
+  assert.equal(created[0].src, sources.primary)
+
+  created[0].onerror()
+  assert.equal(created[0].crossOrigin, null)
+  assert.deepEqual(created[0].removed, ['crossorigin'])
+  assert.equal(created[0].src, sources.fallback)
+  assert.equal(created[0].onerror, null)
+})
+
 test('Worker cache misses return proxied audio with CORS and cache it', async t => {
   let saved
   t.mock.method(globalThis, 'fetch', async () => new Response('audio bytes', { headers: { 'Content-Type': 'audio/wav' } }))

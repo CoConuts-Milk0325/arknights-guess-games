@@ -58,12 +58,24 @@ test('技能图标与头像的 R2 主地址及 PRTS 兜底 URL 计算准确（�
   );
   assert.equal(engine.getPrtsAvatarUrl('浊心斯卡蒂', 6), avatarSources.fallback);
 
-  // 验证技能/头像 onerror 自动回退 PRTS 且二次失败不死循环
-  const fakeImg = { src: '', dataset: {}, onerror: null };
+  // 验证技能/头像主源使用 anonymous CORS，onerror 回退 PRTS 时清除 crossOrigin 且二次失败不死循环
+  let removedCrossOrigin = false;
+  const fakeImg = {
+    src: '',
+    crossOrigin: null,
+    dataset: {},
+    onerror: null,
+    removeAttribute(attr) {
+      if (attr === 'crossorigin') removedCrossOrigin = true;
+    },
+  };
   engine.applyImageWithFallback(fakeImg, sources);
   assert.equal(fakeImg.src, sources.primary);
+  assert.equal(fakeImg.crossOrigin, 'anonymous');
   fakeImg.onerror();
   assert.equal(fakeImg.src, sources.fallback);
+  assert.equal(fakeImg.crossOrigin, null);
+  assert.equal(removedCrossOrigin, true);
   assert.equal(fakeImg.dataset.fallbackApplied, '1');
   fakeImg.onerror();
   assert.equal(fakeImg.onerror, null);

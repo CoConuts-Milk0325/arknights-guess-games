@@ -6,6 +6,7 @@
         <img
           v-if="item.avatarUrl"
           :src="item.avatarUrl"
+          crossorigin="anonymous"
           :alt="item.operatorName"
           @error="onAvatarError($event, item)"
         />
@@ -37,6 +38,8 @@ function onAvatarError(event, item) {
   if (!img) return
   if (img.dataset.fallbackApplied !== '1' && item?.avatarFallbackUrl && img.src !== item.avatarFallbackUrl) {
     img.dataset.fallbackApplied = '1'
+    img.crossOrigin = null
+    img.removeAttribute('crossorigin')
     img.src = item.avatarFallbackUrl
     return
   }

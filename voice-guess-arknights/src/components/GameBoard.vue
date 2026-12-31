@@ -212,7 +212,7 @@
 import { ref, reactive, computed, onMounted, watch, nextTick } from 'vue'
 import { loadOperators, searchOperators } from '../logic/operatorSearch.js'
 import { getCached, setCache } from '../cache.js'
-import { selectRandomOperator, getVoiceClips, generateChoices, getAvatarSources } from '../logic/gameEngine.js'
+import { selectRandomOperator, getVoiceClips, generateChoices, getAvatarSources, preloadAvatar } from '../logic/gameEngine.js'
 import { createChallenge, recordQuestion, generateSummary } from '../logic/challenge.js'
 import { buildVoiceUrl, preloadAudio } from '../logic/audioLoader.js'
 import { VOICE_TYPES } from '../utils/constants.js'
@@ -571,6 +571,7 @@ function applyQuestion(question) {
   questionStartTime.value = Date.now()
   guessText.value = ''
   audioKey.value++
+  preloadAvatar(question.operator)
 
   nextTick(() => {
     guessInputRef.value?.focus()
@@ -602,6 +603,7 @@ async function preloadNextQuestion() {
 
   const firstClip = question.clips[0]
   if (firstClip?.url) preloadAudio(buildVoiceUrl(firstClip.url))
+  preloadAvatar(question.operator)
 }
 
 function onGuess(name) {

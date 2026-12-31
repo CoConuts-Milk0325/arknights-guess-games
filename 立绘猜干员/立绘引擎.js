@@ -137,6 +137,12 @@
     const primary = sources && sources.primary ? sources.primary : '';
     const fallback = sources && sources.fallback ? sources.fallback : '';
     if (imgEl.dataset) delete imgEl.dataset.fallbackApplied;
+    const clearCrossOrigin = () => {
+      imgEl.crossOrigin = null;
+      if (typeof imgEl.removeAttribute === 'function') {
+        imgEl.removeAttribute('crossorigin');
+      }
+    };
     imgEl.onerror = () => {
       const alreadyApplied = imgEl.dataset && imgEl.dataset.fallbackApplied === '1';
       if (alreadyApplied || !fallback || imgEl.src === fallback) {
@@ -144,9 +150,16 @@
         return;
       }
       if (imgEl.dataset) imgEl.dataset.fallbackApplied = '1';
+      clearCrossOrigin();
       imgEl.src = fallback;
     };
-    imgEl.src = primary || fallback;
+    if (primary) {
+      imgEl.crossOrigin = 'anonymous';
+      imgEl.src = primary;
+    } else {
+      clearCrossOrigin();
+      imgEl.src = fallback;
+    }
   }
 
   function getOperatorAvatarFilename(name, rarity) {

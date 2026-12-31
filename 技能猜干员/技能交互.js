@@ -30,7 +30,9 @@
   const RECORD_KEY = 'skill-guess-record-v1';
   const ALL_RARITIES = [1, 2, 3, 4, 5, 6];
   const PREFETCH_QUEUE_SIZE = 2;
+  const AVATAR_PRELOAD_CACHE_LIMIT = 16;
   const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  const preloadedAvatarCache = new Map();
 
   const allOperators = data.operators;
   const allSkillOperators = allOperators.filter((op) => Array.isArray(op.skills) && op.skills.length > 0);
@@ -297,6 +299,21 @@
     engine.applyImageWithFallback(imgEl, sources);
   }
 
+  function preloadOperatorAvatar(operator) {
+    if (!operator || !operator.name) return;
+    const sources = engine.getAvatarImageSources(operator.name, operator.rarity);
+    const cacheKey = sources.primary || sources.fallback;
+    if (!cacheKey || preloadedAvatarCache.has(cacheKey)) return;
+    const img = new Image();
+    img.decoding = 'async';
+    engine.applyImageWithFallback(img, sources);
+    preloadedAvatarCache.set(cacheKey, img);
+    if (preloadedAvatarCache.size > AVATAR_PRELOAD_CACHE_LIMIT) {
+      const oldestKey = preloadedAvatarCache.keys().next().value;
+      preloadedAvatarCache.delete(oldestKey);
+    }
+  }
+
   function renderGuesses() {
     ui['guesses-count'].textContent = String(guesses.length);
     ui['guesses-empty'].hidden = guesses.length > 0;
@@ -360,14 +377,15 @@
     }
   }
 
-  function loadSkillImageUrl(url) {
+  function loadSkillImageUrl(url, withCors = false) {
     return new Promise((resolve, reject) => {
       if (!url) {
         reject(new Error('Empty skill icon URL'));
         return;
       }
       const img = new Image();
-      img.onload = () => resolve(url);
+      if (withCors) img.crossOrigin = 'anonymous';
+      img.onload = () => resolve({ url, cors: withCors });
       img.onerror = () => reject(new Error('Skill icon load failed'));
       img.src = url;
     });
@@ -377,11 +395,11 @@
     const sources = engine.getSkillIconSources(skillName);
     if (sources.primary) {
       try {
-        return await loadSkillImageUrl(sources.primary);
+        return await loadSkillImageUrl(sources.primary, true);
       } catch {}
     }
     if (sources.fallback) {
-      return await loadSkillImageUrl(sources.fallback);
+      return await loadSkillImageUrl(sources.fallback, false);
     }
     throw new Error('All skill icon sources failed');
   }
@@ -427,8 +445,9 @@
           resolveItem(null);
           return;
         }
-        const url = await loadSkillIconWithFallback(picked.skill.name).catch(() => null);
-        resolveItem(url);
+        const loaded = await loadSkillIconWithFallback(picked.skill.name).catch(() => null);
+        if (epoch === prefetchEpoch) preloadOperatorAvatar(picked.operator);
+        resolveItem(loaded);
       });
     }
   }
@@ -445,19 +464,21 @@
       return;
     }
 
-    let resolvedUrl = null;
+    preloadOperatorAvatar(targetOperator);
+
+    let resolved = null;
     if (prefetchedPromise) {
       try {
-        resolvedUrl = await prefetchedPromise;
+        resolved = await prefetchedPromise;
       } catch {
-        resolvedUrl = null;
+        resolved = null;
       }
     }
     if (seq !== loadSeq) return;
 
-    if (!resolvedUrl) {
+    if (!resolved) {
       try {
-        resolvedUrl = await loadSkillIconWithFallback(targetSkill.name);
+        resolved = await loadSkillIconWithFallback(targetSkill.name);
       } catch {
         if (seq !== loadSeq) return;
         ui['skill-icon-image'].hidden = true;
@@ -483,8 +504,14 @@
       ui['stage-error'].hidden = false;
       ui['error-text'].textContent = `技能图标加载失败（技能_${targetSkill.name}.png），可重试或换一题。`;
     };
+    if (resolved.cors) {
+      img.crossOrigin = 'anonymous';
+    } else {
+      img.crossOrigin = null;
+      img.removeAttribute('crossorigin');
+    }
     img.alt = '待猜干员的技能图标';
-    img.src = resolvedUrl;
+    img.src = resolved.url;
   }
 
   // ---------- 局生命周期与作答 ----------

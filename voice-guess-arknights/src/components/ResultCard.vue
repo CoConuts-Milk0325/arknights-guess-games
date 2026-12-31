@@ -21,8 +21,9 @@
       <div class="op-avatar">
         <img
           v-if="avatarUrl"
-          :key="operator.name"
+          :key="`${operator.name}:${avatarStage}`"
           :src="avatarUrl"
+          :crossorigin="avatarCrossorigin"
           :alt="operator.name"
           @error="onAvatarError"
         />
@@ -104,6 +105,11 @@ const avatarUrl = computed(() => {
   if (avatarStage.value === 'failed') return null
   if (avatarStage.value === 'fallback') return avatarSources.value.fallback || null
   return avatarSources.value.primary || avatarSources.value.fallback || null
+})
+
+const avatarCrossorigin = computed(() => {
+  if (avatarStage.value === 'primary' && avatarSources.value.primary) return 'anonymous'
+  return null
 })
 </script>
 
